@@ -17,3 +17,6 @@ gemini key.txt
 .vercel
 .env*
 demo-video/
+more gemini api.txt
+*api*.txt
+.taste-skill/

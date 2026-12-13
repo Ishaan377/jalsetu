@@ -1,6 +1,0 @@
-[
-  { "check": "focus-visible", "target": "label.tile > input.visually-hidden", "reason": "The file input is visually hidden by design; its tile shows a 3px :focus-within outline when it has focus." },
-  { "check": "focus-visible", "target": "input#mode-on_site", "reason": "Segmented-control radio is visually hidden; its label shows a 3px :focus-within outline (verified by the keyboard-focus e2e test)." },
-  { "check": "button-styles", "target": "(the page)", "reason": "Emergency product: Call 112 must be signal red, distinct from the blue primary action and the outlined language toggle on the dark masthead." },
-  { "check": "button-styles", "target": "(one screen)", "reason": "Same as above: the red 112 button is a deliberate safety distinction, not a stray style." }
-]
