@@ -110,6 +110,12 @@ const en = {
   aiLabel: 'Gemini read your report. Check these facts — AI can make mistakes.',
   footerSources: 'Sources and how it works',
   callNow: 'Call',
+  accessRoad: 'By road',
+  accessBoat: 'Only by boat',
+  accessBlocked: 'Not at all',
+  editedNote: 'You edited this report. Changes above will not update it.',
+  regenerate: 'Rebuild report',
+  moreSteps: 'More safety tips ({n})',
 };
 
 export type StringKey = keyof typeof en;
@@ -222,6 +228,12 @@ const hi: Record<StringKey, string> = {
   aiLabel: 'Gemini ने आपकी रिपोर्ट पढ़ी। इन बातों को जांच लें — AI से गलती हो सकती है।',
   footerSources: 'स्रोत और यह कैसे काम करता है',
   callNow: 'कॉल करें',
+  accessRoad: 'सड़क से',
+  accessBoat: 'सिर्फ़ नाव से',
+  accessBlocked: 'बिल्कुल नहीं',
+  editedNote: 'आपने यह रिपोर्ट बदली है। ऊपर के बदलाव इसमें नहीं आएंगे।',
+  regenerate: 'रिपोर्ट दोबारा बनाएं',
+  moreSteps: 'और सुरक्षा सुझाव ({n})',
 };
 
 export const STRINGS: Record<Lang, Record<StringKey, string>> = { en, hi };

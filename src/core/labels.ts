@@ -1,4 +1,4 @@
-import type { Access, Bi, Level, Source, Vulnerable } from './types';
+import type { Access, Bi, FlagName, Level, MissingKey, Source, Vulnerable } from './types';
 
 export const LEVEL_LABEL: Record<Level, Bi> = {
   critical: { en: 'CRITICAL', hi: 'अति गंभीर' },
@@ -41,3 +41,35 @@ export function listJoin(items: string[], lang: 'en' | 'hi'): string {
   const and = lang === 'hi' ? ' और ' : ' and ';
   return items.slice(0, -1).join(', ') + and + items[items.length - 1];
 }
+
+export const FLAG_LABEL: Record<FlagName, Bi> = {
+  people_trapped: { en: 'People trapped', hi: 'लोग फंसे हैं' },
+  person_in_water: { en: 'Someone in the water or swept away', hi: 'कोई पानी में है या बह गया' },
+  person_missing: { en: 'Person missing', hi: 'व्यक्ति लापता' },
+  severe_medical: {
+    en: 'Unconscious, not breathing, heavy bleeding or in labour',
+    hi: 'बेहोश, सांस नहीं, ज़्यादा खून बह रहा या प्रसव पीड़ा',
+  },
+  injury_or_illness: { en: 'Someone injured or ill', hi: 'कोई घायल या बीमार' },
+  fire_or_smoke: { en: 'Fire or smoke', hi: 'आग या धुआं' },
+  electrical_hazard: {
+    en: 'Live wire or electric pole in danger',
+    hi: 'करंट वाला तार या बिजली का खंभा',
+  },
+  water_rising: { en: 'Water rising', hi: 'पानी बढ़ रहा है' },
+  access_cut_off: { en: 'Place cut off', hi: 'रास्ता कट गया है' },
+  vehicle_crash: { en: 'Vehicle crash', hi: 'वाहन दुर्घटना' },
+  violence_or_threat: { en: 'Violence or threat', hi: 'हिंसा या धमकी' },
+  shelter_food_water_need: { en: 'Need food, water or shelter', hi: 'भोजन, पानी या आश्रय की ज़रूरत' },
+  building_damage: { en: 'Building damaged', hi: 'इमारत क्षतिग्रस्त' },
+};
+
+export const MISSING_LABEL: Record<MissingKey, Bi> = {
+  exact_location: { en: 'Exact location', hi: 'सटीक जगह' },
+  people_count: { en: 'How many people', hi: 'कितने लोग' },
+  immediate_danger: { en: 'Whether anyone is in immediate danger', hi: 'क्या कोई तुरंत खतरे में है' },
+  authorities_contacted: { en: 'Whether help was already called', hi: 'क्या पहले ही मदद बुलाई गई' },
+  access_route: { en: 'How the place can be reached', hi: 'वहाँ कैसे पहुँचा जा सकता है' },
+  medical_need: { en: 'Whether anyone needs medical help', hi: 'क्या किसी को इलाज की ज़रूरत है' },
+  last_seen: { en: 'When and where last seen', hi: 'आखिरी बार कब और कहाँ देखा' },
+};

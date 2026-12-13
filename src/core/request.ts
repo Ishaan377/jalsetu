@@ -21,6 +21,8 @@ export const AUDIO_MIMES = [
   'audio/m4a',
 ] as const;
 
+export type AudioMime = (typeof AUDIO_MIMES)[number];
+
 const base64 = z
   .string()
   .regex(/^[A-Za-z0-9+/]*={0,2}$/)
