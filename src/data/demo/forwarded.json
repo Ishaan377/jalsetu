@@ -11,7 +11,9 @@
     "imageUrl": "/demo/forwarded-chat.jpg"
   },
   "record": {
-    "hazards": ["flood"],
+    "hazards": [
+      "flood"
+    ],
     "summary": "A forwarded message in a chat group warns that an embankment near Maner has broken and water will reach Danapur within two hours, advising people to evacuate.",
     "reporter_relation": "on_site",
     "location": {
@@ -104,9 +106,19 @@
       "Sab log turant ghar chhod do!!"
     ],
     "already_contacted_authorities": "unknown",
-    "missing": ["people_count", "exact_location", "authorities_contacted"],
+    "missing": [
+      "people_count",
+      "exact_location",
+      "authorities_contacted"
+    ],
     "input_language": "hinglish",
-    "original_quote": "Got this in our mohalla group, is it real? What should we do?"
+    "original_quote": "Got this in our mohalla group, is it real? What should we do?",
+    "map_title": {
+      "en": "Unconfirmed message about embankment near Maner",
+      "hi": "मनेर के पास बांध पर अपुष्ट संदेश"
+    },
+    "is_genuine": true,
+    "not_genuine_reason": null
   },
   "recordedOn": "2026-12-13",
   "model": "gemini-3.5-flash-lite"

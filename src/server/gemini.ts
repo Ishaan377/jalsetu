@@ -18,6 +18,8 @@ Rules:
 - reporter_relation: "remote" if the person is relaying what someone elsewhere told them.
 - in_patna_district: "yes" only if the place is clearly in Patna district (e.g. Patna city localities, Danapur, Maner, Phulwari, Masaurhi, Barh, Mokama, Bihta, Paliganj, Fatuha, Bakhtiyarpur), "no" if clearly elsewhere, else "unknown".
 - Write summary, evidence, image_observations and forwarded_claims in the requested output language. Keep original_quote verbatim in the original language (transcribe the voice note if there is one).
+- map_title: a short, calm, factual pin title for a public map (max 60 characters) in BOTH English (en) and Hindi (hi), e.g. "Knee-deep water near Danapur station" / "दानापुर स्टेशन के पास घुटनों तक पानी". No names, no numbers of phones, no exaggeration, no exclamation marks.
+- is_genuine: false if the input is a joke, test, spam, abuse, advertising, gibberish, or clearly not a real situation someone is facing; then give not_genuine_reason in a few words. Being unsure or short is still genuine.
 - Do not output phone numbers, URLs, organisation names, advice or instructions.`;
 
 export interface GeminiEnv {

@@ -91,6 +91,11 @@ export interface IncidentRecord {
   missing: MissingKey[];
   input_language: InputLanguage;
   original_quote: string;
+  /** Short neutral pin title for the shared map (≤ 60 chars), in both languages. */
+  map_title: { en: string; hi: string };
+  /** False for jokes, tests, spam, abuse or anything that is not a real situation. */
+  is_genuine: boolean;
+  not_genuine_reason: string | null;
 }
 
 export type ReporterMode = 'on_site' | 'remote';

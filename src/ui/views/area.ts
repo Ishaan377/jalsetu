@@ -110,7 +110,7 @@ export function createAreaTab(ctx: AreaContext) {
       lng: r.lng,
       kind: r.kind,
       severity: r.severity,
-      text: { en: r.text || KIND_LABEL[r.kind].en, hi: r.text || KIND_LABEL[r.kind].hi },
+      text: r.title ?? KIND_LABEL[r.kind],
       at: r.at,
       origin: 'resident',
       status: r.status,
@@ -165,7 +165,9 @@ export function createAreaTab(ctx: AreaContext) {
             h('strong', {}, KIND_LABEL[r.kind][lang]),
             statusChip(r, s),
           ),
-          h('p', { class: 'rcard-text' }, r.text[lang]),
+          r.text[lang] && r.text[lang] !== KIND_LABEL[r.kind][lang]
+            ? h('p', { class: 'rcard-text' }, r.text[lang])
+            : null,
           r.photo
             ? h('img', {
                 src: r.photo,
@@ -423,7 +425,7 @@ export function createAreaTab(ctx: AreaContext) {
       });
     } else if (kind !== 'safe') {
       void myReports
-        .add({ lat: p.lat, lng: p.lng, kind: k, severity: sev, text: text[kind].en })
+        .add({ lat: p.lat, lng: p.lng, kind: k, severity: sev, text: text[kind][L()], preset: kind })
         .then((m) => {
           sentNote = m.state === 'sent' ? 'sentShared' : 'sentLocal';
           void loadLive();

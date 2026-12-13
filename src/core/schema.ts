@@ -62,6 +62,9 @@ export const ModelRecordSchema = z
     missing: z.array(z.enum(MISSING_KEYS)).max(7),
     input_language: z.enum(INPUT_LANGUAGES),
     original_quote: z.string().max(2000),
+    map_title: z.object({ en: z.string().max(80), hi: z.string().max(80) }).strict(),
+    is_genuine: z.boolean(),
+    not_genuine_reason: z.string().max(200).nullable(),
   })
   .strict();
 
@@ -118,6 +121,11 @@ function clampLengths(raw: unknown): unknown {
   const o = { ...(raw as Record<string, unknown>) };
   o.summary = cut(o.summary, LIMITS.summary);
   o.original_quote = cut(o.original_quote, LIMITS.quote);
+  if (typeof o.map_title === 'object' && o.map_title !== null) {
+    const mt = o.map_title as Record<string, unknown>;
+    o.map_title = { en: cut(mt.en, 80), hi: cut(mt.hi, 80) };
+  }
+  o.not_genuine_reason = cut(o.not_genuine_reason, LIMITS.text);
   o.time_text = cut(o.time_text, LIMITS.text);
   o.hazards = cutList(o.hazards, LIMITS.hazards);
   o.missing = cutList(o.missing, LIMITS.missing);
@@ -164,6 +172,7 @@ export function parseRecord(raw: unknown): ParseResult {
       ...m,
       hazards: hazards.length > 0 ? hazards : ['unclear'],
       summary: sanitiseText(m.summary),
+      map_title: { en: sanitiseText(m.map_title.en).trim(), hi: sanitiseText(m.map_title.hi).trim() },
       location: {
         ...m.location,
         text: clean(m.location.text),
@@ -205,5 +214,8 @@ export function emptyRecord(lang: Lang): IncidentRecord {
     missing: [],
     input_language: lang,
     original_quote: '',
+    map_title: { en: '', hi: '' },
+    is_genuine: true,
+    not_genuine_reason: null,
   };
 }

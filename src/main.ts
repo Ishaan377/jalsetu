@@ -136,6 +136,7 @@ async function runAnalysis() {
   const result = await analyze(toRequest());
   if (!result.ok) return store.set({ view: 'input', error: result.error });
   const record = result.record;
+  mapToken = result.mapToken;
   const mode =
     store.get().modeTouched || record.reporter_relation === 'unknown'
       ? store.get().mode
@@ -228,6 +229,8 @@ const area = createAreaTab({
 });
 let addedId: string | null = null;
 let addedNote: 'sentShared' | 'sentLocal' | null = null;
+/** Server stamp for the current report's pin title (null for demo, checklist or non-genuine). */
+let mapToken: string | null = null;
 
 function setTab(tab: 'area' | 'report') {
   if (tab === store.get().tab) return;
@@ -251,6 +254,8 @@ function addToMap(d: Derived) {
   const s = store.get();
   if (!s.fix) return;
   const summary = (d.record.summary || s.text).slice(0, 240);
+  const t = d.record.map_title;
+  const title = mapToken && t.en && t.hi ? { title: t, token: mapToken } : {};
   addedId = 'sending';
   render();
   void myReports
@@ -260,6 +265,7 @@ function addToMap(d: Derived) {
       kind: kindFor(d),
       severity: d.urgency.level === 'critical' ? 3 : d.urgency.level === 'high' ? 2 : 1,
       text: summary,
+      ...title,
       ...(s.image ? { photo: s.image.previewUrl } : {}),
     })
     .then((m) => {
@@ -278,7 +284,9 @@ function renderAddToMap(d: Derived) {
     { class: 'card add-map' },
     h('h2', {}, at('addToMap', L)),
     h('p', { class: 'small muted' }, at(s.fix ? 'addToMapHint' : 'addNeedsLocation', L)),
-    added
+    !d.record.is_genuine
+      ? h('p', { class: 'note warn', role: 'status' }, at('notGenuine', L, { why: d.record.not_genuine_reason ?? '' }))
+      : added
       ? h(
           'p',
           { class: 'note ok', role: 'status' },

@@ -1,7 +1,7 @@
 /** The places the live map covers, each as a simple box (no JSON import, so it runs on the server). */
 import type { Bi } from './types.js';
 
-export type RegionId = 'patna' | 'udupi';
+export type RegionId = 'patna' | 'udupi' | 'india';
 
 export interface Region {
   id: RegionId;
@@ -31,6 +31,14 @@ export const REGIONS: Record<RegionId, Region> = {
     bbox: [12.95, 74.55, 13.95, 75.2],
     keywords: ['udupi', 'ಉಡುಪಿ', 'manipal', 'ಮಣಿಪಾಲ', 'kundapura', 'karkala'],
   },
+  india: {
+    id: 'india',
+    name: { en: 'Rest of India', hi: 'बाकी भारत' },
+    center: [22.6, 79.0],
+    zoom: 5,
+    bbox: [6.5, 68.0, 37.6, 97.5],
+    keywords: [],
+  },
 };
 
 export const REGION_IDS = Object.keys(REGIONS) as RegionId[];
@@ -40,10 +48,11 @@ export function inBox(r: Region, lat: number, lng: number) {
   return lat >= s && lat <= n && lng >= w && lng <= e;
 }
 
-/** The region a point falls in, or null when it is outside every covered area. */
+/** The region a point falls in: Patna and Udupi/Manipal are fully set up; the rest of India gets the map, alerts and reports; null outside India. */
 export function regionAt(lat: number, lng: number): RegionId | null {
   if (inBox(REGIONS.patna, lat, lng)) return 'patna';
   if (inBox(REGIONS.udupi, lat, lng)) return 'udupi';
+  if (inBox(REGIONS.india, lat, lng)) return 'india';
   return null;
 }
 

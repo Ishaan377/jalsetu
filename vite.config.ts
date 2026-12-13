@@ -22,6 +22,7 @@ function localApi(): Plugin {
         } catch {
           body = raw;
         }
+        const tok = await server.ssrLoadModule('/src/server/mapToken.ts');
         const result = await handleAnalyze(
           {
             method: req.method ?? 'GET',
@@ -39,6 +40,7 @@ function localApi(): Plugin {
                 fallbackModel: env.GEMINI_FALLBACK_MODEL,
               }),
             limiter: createRateLimiter(100, 60_000),
+            signTitle: (t: { en: string; hi: string }) => tok.signTitle(tok.titleSecret(env), t),
           },
         );
         res.statusCode = result.status;
@@ -61,6 +63,7 @@ function localApi(): Plugin {
           body = raw;
         }
         const url = new URL(req.url ?? '/', 'http://localhost');
+        const tok = await server.ssrLoadModule('/src/server/mapToken.ts');
         const result = await mod.handleReports(
           {
             method: req.method ?? 'GET',
@@ -70,7 +73,12 @@ function localApi(): Plugin {
             origin: req.headers.origin,
             host: req.headers.host,
           },
-          { store, limiter: createRateLimiter(1000, 60_000) },
+          {
+            store,
+            limiter: createRateLimiter(1000, 60_000),
+            checkTitle: (t: { en: string; hi: string }, token: string) =>
+              tok.verifyTitle(tok.titleSecret(env), t, token),
+          },
         );
         res.statusCode = result.status;
         res.setHeader('Content-Type', 'application/json');

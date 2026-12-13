@@ -21,6 +21,10 @@ export interface MyReport {
   region: RegionId | null;
   state: SendState;
   status?: Status;
+  /** Gemini-checked pin title and its server stamp, or a fixed one-tap answer. */
+  title?: { en: string; hi: string };
+  token?: string;
+  preset?: 'water' | 'help';
   /** Photo preview for this visit only; photos are not uploaded or stored. */
   photo?: string;
 }
@@ -96,7 +100,8 @@ export const myReports = {
           lng: r.lng,
           kind: r.kind,
           severity: r.severity,
-          text: r.text,
+          ...(r.title && r.token ? { title: r.title, token: r.token } : {}),
+          ...(r.preset ? { preset: r.preset } : {}),
           device: deviceId(),
         }),
       });

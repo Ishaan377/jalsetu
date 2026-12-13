@@ -5,6 +5,7 @@ import { regionAt } from '../../src/core/regions.js';
 import { forRegion, parseRss } from '../../src/server/alerts.js';
 import { createRateLimiter } from '../../src/server/rateLimit.js';
 import { handleReports, memoryStore } from '../../src/server/reports.js';
+import { signTitle, verifyTitle } from '../../src/server/mapToken.js';
 
 const MANIPAL = { lat: 13.3525, lng: 74.7928 };
 const PATNA = { lat: 25.6, lng: 85.14 };
@@ -12,36 +13,53 @@ const ok = (p = MANIPAL, device = 'device-aaaa-1111') => ({
   ...p,
   kind: 'flood',
   severity: 2,
-  text: 'Water on the road  near the bus stop',
+  text: 'asdf random nonsense the map must never show',
   device,
 });
 
 describe('regions', () => {
-  it('knows Patna, Manipal and Udupi, and nothing else', () => {
+  it('knows Patna and Udupi/Manipal, then the rest of India, and nothing outside India', () => {
     expect(regionAt(PATNA.lat, PATNA.lng)).toBe('patna');
     expect(regionAt(MANIPAL.lat, MANIPAL.lng)).toBe('udupi');
     expect(regionAt(13.3409, 74.7421)).toBe('udupi');
-    expect(regionAt(12.97, 77.59)).toBeNull(); // Bengaluru
+    expect(regionAt(12.97, 77.59)).toBe('india'); // Bengaluru
+    expect(regionAt(51.5, -0.12)).toBeNull(); // London
   });
 });
 
 describe('report submissions', () => {
-  it('accepts a clean report and tidies its text', () => {
+  it('never keeps free text: without a checked title the pin shows only its kind', () => {
     const r = parseSubmit(ok());
-    expect('ok' in r && r.ok.text).toBe('Water on the road near the bus stop');
+    expect('ok' in r && r.ok.title).toBeNull();
     expect('region' in r && r.region).toBe('udupi');
+  });
+
+  it('keeps a Gemini-checked title only when its server stamp is valid', () => {
+    const title = { en: 'Knee-deep water near the bus stop', hi: 'बस स्टॉप के पास घुटनों तक पानी' };
+    const token = signTitle('secret', title);
+    const verify = (ti: { en: string; hi: string }, tk: string) => verifyTitle('secret', ti, tk);
+    const good = parseSubmit({ ...ok(), title, token }, verify);
+    expect('ok' in good && good.ok.title).toEqual(title);
+    const forged = parseSubmit({ ...ok(), title: { ...title, en: 'Dam has burst, run!' }, token }, verify);
+    expect('ok' in forged && forged.ok.title).toBeNull();
+  });
+
+  it('accepts the fixed quick answers with their own bilingual titles', () => {
+    const r = parseSubmit({ ...ok(), preset: 'water' });
+    expect('ok' in r && r.ok.title?.en).toBe('Water is rising here');
+    expect('ok' in r && r.ok.title?.hi).toBe('यहाँ पानी बढ़ रहा है');
   });
   it('refuses bad input and places outside the covered areas', () => {
     expect(parseSubmit({ ...ok(), kind: 'aliens' })).toEqual({ error: 'bad_request' });
     expect(parseSubmit({ ...ok(), severity: 9 })).toEqual({ error: 'bad_request' });
     expect(parseSubmit({ ...ok(), device: 'x' })).toEqual({ error: 'bad_request' });
-    expect(parseSubmit(ok({ lat: 12.97, lng: 77.59 }))).toEqual({ error: 'outside_area' });
+    expect(parseSubmit(ok({ lat: 51.5, lng: -0.12 }))).toEqual({ error: 'outside_area' });
   });
 });
 
 describe('shared reports', () => {
   const t0 = Date.parse('2026-12-13T10:00:00Z');
-  const base = { region: 'udupi' as const, kind: 'flood' as const, severity: 2 as const, text: '' };
+  const base = { region: 'udupi' as const, kind: 'flood' as const, severity: 2 as const, title: null };
   const near = (id: string, by: string, dLat = 0): StoredReport => ({
     ...base,
     id,

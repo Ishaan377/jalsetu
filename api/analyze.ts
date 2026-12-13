@@ -2,6 +2,7 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { geminiExtract } from '../src/server/gemini.js';
 import { handleAnalyze } from '../src/server/handler.js';
 import { createRateLimiter } from '../src/server/rateLimit.js';
+import { signTitle, titleSecret } from '../src/server/mapToken.js';
 
 const limiter = createRateLimiter(10, 60_000);
 
@@ -33,6 +34,7 @@ export default async function analyze(req: VercelRequest, res: VercelResponse): 
       extract: (r) =>
         geminiExtract(r, { apiKey, model, fallbackModel: process.env.GEMINI_FALLBACK_MODEL }),
       limiter,
+      signTitle: (t) => signTitle(titleSecret(process.env), t),
     },
   );
 

@@ -34,6 +34,9 @@ export function modelOutput(): Record<string, unknown> {
     already_contacted_authorities: 'unknown',
     missing: ['exact_location', 'people_count', 'authorities_contacted'],
     input_language: 'en',
+    map_title: { en: 'Children stuck near school, water rising', hi: 'स्कूल के पास बच्चे फंसे, पानी बढ़ रहा' },
+    is_genuine: true,
+    not_genuine_reason: null,
     original_quote:
       'Children are stuck near the school, roads are blocked and water levels are rising.',
   };

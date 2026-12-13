@@ -10,7 +10,10 @@
     "reporterMode": "on_site"
   },
   "record": {
-    "hazards": ["flood", "waterlogging"],
+    "hazards": [
+      "flood",
+      "waterlogging"
+    ],
     "summary": "Children are stuck near the school due to rising water levels and blocked roads.",
     "reporter_relation": "on_site",
     "location": {
@@ -23,7 +26,9 @@
     "time_text": null,
     "people": {
       "count_text": null,
-      "vulnerable": ["children"],
+      "vulnerable": [
+        "children"
+      ],
       "source": "reported"
     },
     "flags": {
@@ -97,9 +102,19 @@
     "image_observations": [],
     "forwarded_claims": [],
     "already_contacted_authorities": "unknown",
-    "missing": ["exact_location", "people_count", "authorities_contacted"],
+    "missing": [
+      "exact_location",
+      "people_count",
+      "authorities_contacted"
+    ],
     "input_language": "en",
-    "original_quote": "Children are stuck near the school, roads are blocked and water levels are rising."
+    "original_quote": "Children are stuck near the school, roads are blocked and water levels are rising.",
+    "map_title": {
+      "en": "Children stuck near a school, water rising",
+      "hi": "स्कूल के पास बच्चे फंसे, पानी बढ़ रहा है"
+    },
+    "is_genuine": true,
+    "not_genuine_reason": null
   },
   "recordedOn": "2026-12-13",
   "model": "gemini-3.5-flash-lite"

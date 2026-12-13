@@ -25,11 +25,13 @@ export interface AnalyzeDeps {
   /** Calls the model and returns its raw text output. */
   extract: (r: AnalyzeRequest) => Promise<string>;
   limiter: RateLimiter;
+  /** Stamps a genuine report's pin title so the shared map accepts it. */
+  signTitle?: (title: { en: string; hi: string }) => string;
 }
 
 export type AnalyzeResponse = {
   status: number;
-  body: { record: IncidentRecord } | { error: ErrorCode };
+  body: { record: IncidentRecord; mapToken?: string } | { error: ErrorCode };
 };
 
 const fail = (status: number, error: ErrorCode): AnalyzeResponse => ({ status, body: { error } });
@@ -102,5 +104,8 @@ export async function handleAnalyze(
   }
   const result = parseRecord(json);
   if (!result.ok) return fail(502, 'ai_bad_output');
-  return { status: 200, body: { record: result.record } };
+  const r = result.record;
+  const mapToken =
+    deps.signTitle && r.is_genuine && r.map_title.en && r.map_title.hi ? deps.signTitle(r.map_title) : undefined;
+  return { status: 200, body: mapToken ? { record: r, mapToken } : { record: r } };
 }

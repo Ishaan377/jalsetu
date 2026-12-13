@@ -1,4 +1,5 @@
 /** /api/reports: GET the shared live reports for a region, POST a new one. */
+import type { TitleCheck } from '../core/live.js';
 import { createHash, randomUUID } from 'node:crypto';
 import { MAX_STORED, parseSubmit, publicList } from '../core/live.js';
 import type { PublicReport, StoredReport } from '../core/live.js';
@@ -40,6 +41,8 @@ export interface ReportsDeps {
   limiter: RateLimiter;
   now?: () => number;
   salt?: string;
+  /** Verifies a pin title stamped by the analyze function. */
+  checkTitle?: TitleCheck;
 }
 
 function sameOrigin(origin: string | undefined, host: string | undefined) {
@@ -65,7 +68,7 @@ export async function handleReports(
     }
     if (req.method !== 'POST') return { status: 405, body: { error: 'bad_request' } };
     if (!sameOrigin(req.origin, req.host)) return { status: 403, body: { error: 'forbidden' } };
-    const parsed = parseSubmit(req.body);
+    const parsed = parseSubmit(req.body, deps.checkTitle);
     if ('error' in parsed)
       return { status: parsed.error === 'outside_area' ? 422 : 400, body: { error: parsed.error } };
     const by = createHash('sha256')
@@ -74,13 +77,13 @@ export async function handleReports(
       .slice(0, 16);
     if (!deps.limiter.take(`ip:${req.ip}`) || !deps.limiter.take(`by:${by}`))
       return { status: 429, body: { error: 'rate_limited' } };
-    const { lat, lng, kind, severity, text } = parsed.ok;
+    const { lat, lng, kind, severity, title } = parsed.ok;
     const stored: StoredReport = {
       lat,
       lng,
       kind,
       severity,
-      text,
+      title,
       id: randomUUID(),
       region: parsed.region,
       at: now(),

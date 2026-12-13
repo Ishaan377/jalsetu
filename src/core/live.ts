@@ -6,6 +6,7 @@ import { statusOf } from './area.js';
 import type { MapReport, ReportKind, Status } from './area.js';
 import { regionAt } from './regions.js';
 import type { RegionId } from './regions.js';
+import type { Bi } from './types.js';
 
 export const KINDS: ReportKind[] = [
   'flood',
@@ -17,7 +18,15 @@ export const KINDS: ReportKind[] = [
 ];
 /** Reports older than this leave the shared map. */
 export const LIVE_WINDOW_MS = 6 * 60 * 60 * 1000;
-export const MAX_TEXT = 280;
+export const MAX_TITLE = 80;
+
+/** Fixed titles for the one-tap answers ("water is rising here", "I need help to leave"). */
+export const PRESET_TITLES: Record<string, Bi> = {
+  water: { en: 'Water is rising here', hi: 'यहाँ पानी बढ़ रहा है' },
+  help: { en: 'People here need help to leave', hi: 'यहाँ लोगों को निकलने में मदद चाहिए' },
+};
+
+export type TitleCheck = (title: Bi, token: string) => boolean;
 export const MAX_STORED = 500;
 
 export interface LiveSubmit {
@@ -25,7 +34,8 @@ export interface LiveSubmit {
   lng: number;
   kind: ReportKind;
   severity: 1 | 2 | 3;
-  text: string;
+  /** Short neutral title in both languages, only when Gemini checked it (or a fixed answer). */
+  title: Bi | null;
   /** Random id kept on the phone; never shown to anyone. */
   device: string;
 }
@@ -37,7 +47,7 @@ export interface StoredReport {
   lng: number;
   kind: ReportKind;
   severity: 1 | 2 | 3;
-  text: string;
+  title: Bi | null;
   at: number;
   /** One-way key derived from the device id. */
   by: string;
@@ -50,7 +60,7 @@ export interface PublicReport {
   lng: number;
   kind: ReportKind;
   severity: 1 | 2 | 3;
-  text: string;
+  title: Bi | null;
   at: number;
   status: Status;
 }
@@ -62,6 +72,7 @@ const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFi
 /** Checks a submitted report. Returns the clean value or the reason it is refused. */
 export function parseSubmit(
   body: unknown,
+  checkTitle?: TitleCheck,
 ): { ok: LiveSubmit; region: RegionId } | { error: SubmitError } {
   if (typeof body !== 'object' || body === null || Array.isArray(body))
     return { error: 'bad_request' };
@@ -72,8 +83,21 @@ export function parseSubmit(
   if (b.severity !== 1 && b.severity !== 2 && b.severity !== 3) return { error: 'bad_request' };
   if (typeof b.device !== 'string' || !/^[A-Za-z0-9-]{8,64}$/.test(b.device))
     return { error: 'bad_request' };
-  const text =
-    typeof b.text === 'string' ? b.text.replace(/\s+/g, ' ').trim().slice(0, MAX_TEXT) : '';
+  // Free text is never kept: only a stamped Gemini title or a fixed answer reaches other people.
+  let title: Bi | null = null;
+  const t = b.title as Partial<Bi> | undefined;
+  if (
+    checkTitle &&
+    t &&
+    typeof t.en === 'string' &&
+    typeof t.hi === 'string' &&
+    t.en.length <= MAX_TITLE &&
+    t.hi.length <= MAX_TITLE &&
+    typeof b.token === 'string' &&
+    checkTitle({ en: t.en, hi: t.hi }, b.token)
+  )
+    title = { en: t.en.trim(), hi: t.hi.trim() };
+  else if (typeof b.preset === 'string' && PRESET_TITLES[b.preset]) title = PRESET_TITLES[b.preset]!;
   const region = regionAt(b.lat, b.lng);
   if (!region) return { error: 'outside_area' };
   return {
@@ -82,7 +106,7 @@ export function parseSubmit(
       lng: b.lng,
       kind: b.kind as ReportKind,
       severity: b.severity,
-      text,
+      title,
       device: b.device,
     },
     region,
@@ -96,7 +120,7 @@ export function asMapReport(r: StoredReport): MapReport {
     lng: r.lng,
     kind: r.kind,
     severity: r.severity,
-    text: { en: r.text, hi: r.text },
+    text: r.title ?? { en: '', hi: '' },
     at: r.at,
     origin: 'resident',
     by: r.by,
@@ -113,7 +137,7 @@ export function publicList(all: StoredReport[], region: RegionId, now: number): 
     lng: Math.round(r.lng * 1e4) / 1e4,
     kind: r.kind,
     severity: r.severity,
-    text: r.text,
+    title: r.title,
     at: r.at,
     status: statusOf(maps[i]!, maps),
   }));
