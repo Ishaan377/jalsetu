@@ -2,7 +2,7 @@
  * Shared live reports: what a phone sends, what the server keeps and what the map is given.
  * Pure TypeScript so the same rules run on the server, in the dev server and in tests.
  */
-import { statusOf } from './area.js';
+import { confirmation } from './area.js';
 import type { MapReport, ReportKind, Status } from './area.js';
 import { regionAt } from './regions.js';
 import type { RegionId } from './regions.js';
@@ -18,7 +18,7 @@ export const KINDS: ReportKind[] = [
 ];
 /** Reports older than this leave the shared map. */
 export const LIVE_WINDOW_MS = 6 * 60 * 60 * 1000;
-export const MAX_TITLE = 80;
+export const MAX_TITLE = 60;
 
 /** Fixed titles for the one-tap answers ("water is rising here", "I need help to leave"). */
 export const PRESET_TITLES: Record<string, Bi> = {
@@ -63,6 +63,7 @@ export interface PublicReport {
   title: Bi | null;
   at: number;
   status: Status;
+  reporters: number;
 }
 
 export type SubmitError = 'bad_request' | 'outside_area';
@@ -97,7 +98,7 @@ export function parseSubmit(
     checkTitle({ en: t.en, hi: t.hi }, b.token)
   )
     title = { en: t.en.trim(), hi: t.hi.trim() };
-  else if (typeof b.preset === 'string' && PRESET_TITLES[b.preset]) title = PRESET_TITLES[b.preset]!;
+  else if (b.preset === 'water' || b.preset === 'help') title = PRESET_TITLES[b.preset]!;
   const region = regionAt(b.lat, b.lng);
   if (!region) return { error: 'outside_area' };
   return {
@@ -129,7 +130,9 @@ export function asMapReport(r: StoredReport): MapReport {
 
 /** Recent reports for one region, each with its verification status, ready to send. */
 export function publicList(all: StoredReport[], region: RegionId, now: number): PublicReport[] {
-  const recent = all.filter((r) => r.region === region && now - r.at <= LIVE_WINDOW_MS);
+  const recent = all.filter(
+    (r) => (region === 'india' || r.region === region) && now - r.at <= LIVE_WINDOW_MS,
+  );
   const maps = recent.map(asMapReport);
   return recent.map((r, i) => ({
     id: r.id,
@@ -139,6 +142,6 @@ export function publicList(all: StoredReport[], region: RegionId, now: number): 
     severity: r.severity,
     title: r.title,
     at: r.at,
-    status: statusOf(maps[i]!, maps),
+    ...confirmation(maps[i]!, maps),
   }));
 }

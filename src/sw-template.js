@@ -15,7 +15,11 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) =>
+        Promise.all(
+          keys.filter((k) => k.startsWith('jalsetu-') && k !== CACHE).map((k) => caches.delete(k)),
+        ),
+      )
       .then(() => self.clients.claim()),
   );
 });
@@ -34,5 +38,13 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(fetch(req).catch(() => caches.match('/')));
     return;
   }
-  event.respondWith(caches.match(req).then((hit) => hit || fetch(req)));
+  // The build's static files are identical for all origins. A crossorigin module request
+  // can otherwise miss the precached copy when the host sets Vary: Origin.
+  if (ASSETS.includes(url.pathname))
+    event.respondWith(
+      caches
+        .open(CACHE)
+        .then((cache) => cache.match(url.pathname, { ignoreVary: true }))
+        .then((hit) => hit || fetch(req)),
+    );
 });

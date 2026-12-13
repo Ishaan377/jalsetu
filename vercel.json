@@ -12,6 +12,9 @@
     },
     "api/alerts.ts": {
       "maxDuration": 15
+    },
+    "api/news.ts": {
+      "maxDuration": 12
     }
   },
   "headers": [
@@ -28,7 +31,7 @@
         },
         {
           "key": "Referrer-Policy",
-          "value": "no-referrer"
+          "value": "strict-origin-when-cross-origin"
         },
         {
           "key": "X-Frame-Options",

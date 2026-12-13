@@ -14,11 +14,11 @@ mkdirSync(cache, { recursive: true });
 const out = mkdtempSync(join(cache, 'jalsetu-fn-'));
 try {
   execSync(
-    `npx tsc --ignoreConfig api/analyze.ts api/reports.ts api/alerts.ts --outDir "${out}" --rootDir . --module esnext --target es2022 --moduleResolution bundler --skipLibCheck --resolveJsonModule --esModuleInterop`,
+    `npx tsc --ignoreConfig api/analyze.ts api/reports.ts api/alerts.ts api/news.ts --outDir "${out}" --rootDir . --module esnext --target es2022 --moduleResolution bundler --skipLibCheck --resolveJsonModule --esModuleInterop`,
     { stdio: 'inherit' },
   );
   writeFileSync(join(out, 'package.json'), '{"type":"module"}');
-  for (const fn of ['analyze', 'reports', 'alerts']) {
+  for (const fn of ['analyze', 'reports', 'alerts', 'news']) {
     execSync(
       `node -e "import('${pathToFileURL(join(out, 'api', fn + '.js')).href}').then(m=>{if(typeof m.default!=='function')throw new Error('no default export');console.log('${fn} function loads OK')})"`,
       { stdio: 'inherit', cwd: process.cwd() },

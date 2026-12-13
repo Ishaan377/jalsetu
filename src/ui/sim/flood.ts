@@ -1,13 +1,12 @@
 /**
- * The guided simulation: a fictional evening in Danapur, Patna, modelled on the September 2026
- * Ganga flood. Every report, notice, place and person here is made up for the walkthrough.
+ * The guided simulation: a fictional night in Danapur, Patna. Every report, notice, place and person here is made up for the walkthrough.
  */
 import type { MapReport, SafeSpot } from '../../core/area.js';
 import type { Bi } from '../../core/types.js';
 
 export const SIM_HOME = { lat: 25.6338, lng: 85.0478 };
-export const SIM_VIEW = { lat: 25.618, lng: 85.052, zoom: 13 };
-const T0 = Date.parse('2026-09-05T18:00:00+05:30');
+export const SIM_VIEW = { lat: 25.636, lng: 85.049, zoom: 14 };
+const T0 = Date.parse('2026-09-05T22:00:00+05:30');
 const min = (m: number) => T0 + m * 60_000;
 
 const r = (
@@ -76,7 +75,6 @@ export const SIM_PEOPLE = [
 ];
 
 export type SimAction =
-  | { type: 'rain'; level: number }
   | { type: 'reports'; reports: MapReport[] }
   | { type: 'notice'; title: Bi; body: Bi; urgent?: boolean }
   | { type: 'areaReport' }
@@ -92,6 +90,8 @@ export interface SimStep {
   /** Seconds before moving on by itself. */
   seconds: number;
   clock: number;
+  gauge: number;
+  rainMm: number;
   actions: SimAction[];
 }
 
@@ -102,26 +102,27 @@ const official: Partial<MapReport> = {
 
 export const SIM_STEPS: SimStep[] = [
   {
-    title: { en: 'A simulated evening in Danapur', hi: 'दानापुर की एक काल्पनिक शाम' },
+    title: { en: 'Nightfall in Danapur', hi: 'दानापुर में रात' },
     caption: {
-      en: 'You live near the Ganga in Danapur. Rain has been heavy all day. Everything you see here is a simulation, not real.',
-      hi: 'आप दानापुर में गंगा के पास रहते हैं। दिन भर तेज़ बारिश हुई है। यहाँ सब कुछ काल्पनिक है, असली नहीं।',
+      en: 'It’s still raining by the Ganga. The blue dot is your home. Watch the water level at Gandhi Ghat.',
+      hi: 'गंगा के पास बारिश जारी है। नीला बिंदु आपका घर है। गांधी घाट पर पानी का स्तर देखें।',
     },
-    seconds: 7,
+    seconds: 6,
     clock: min(0),
-    actions: [
-      { type: 'focus', lat: SIM_VIEW.lat, lng: SIM_VIEW.lng, zoom: SIM_VIEW.zoom },
-      { type: 'rain', level: 0.5 },
-    ],
+    gauge: 48.36,
+    rainMm: 8,
+    actions: [{ type: 'focus', lat: SIM_VIEW.lat, lng: SIM_VIEW.lng, zoom: SIM_VIEW.zoom }],
   },
   {
-    title: { en: 'Neighbours report what they see', hi: 'पड़ोसी जो देख रहे हैं, बताते हैं' },
+    title: { en: 'Two neighbours check in', hi: 'पड़ोसियों की दो रिपोर्टें' },
     caption: {
-      en: 'Each report pops onto the map. One report on its own shows an orange question mark: not confirmed yet. Hover or tap a marker to read it.',
-      hi: 'हर रिपोर्ट नक्शे पर दिखती है। अकेली रिपोर्ट पर नारंगी प्रश्नचिह्न होता है: अभी पुष्टि नहीं। पढ़ने के लिए मार्कर पर होवर या टैप करें।',
+      en: '“Ghat ki seedhiyon tak paani aa gaya.” Tap a question mark to read a report awaiting confirmation.',
+      hi: '“घाट की सीढ़ियों तक पानी आ गया।” जिन रिपोर्टों की पुष्टि बाकी है, उन्हें पढ़ने के लिए प्रश्नचिह्न दबाएँ।',
     },
-    seconds: 8,
-    clock: min(20),
+    seconds: 7,
+    clock: min(24),
+    gauge: 48.43,
+    rainMm: 13,
     actions: [
       {
         type: 'reports',
@@ -129,11 +130,11 @@ export const SIM_STEPS: SimStep[] = [
           r(
             's1',
             25.6402,
-            85.0455,
+            85.0478,
             'flood',
             2,
             20,
-            'Water coming up the ghat steps, river looks very high.',
+            'Ghat ki seedhiyon tak paani aa gaya. River level is rising.',
             'घाट की सीढ़ियों तक पानी आ गया, नदी बहुत ऊपर है।',
           ),
           r(
@@ -151,16 +152,15 @@ export const SIM_STEPS: SimStep[] = [
     ],
   },
   {
-    title: {
-      en: 'Similar reports confirm each other',
-      hi: 'मिलती-जुलती रिपोर्टें एक-दूसरे की पुष्टि करती हैं',
-    },
+    title: { en: 'Three accounts agree', hi: 'तीन रिपोर्टें मेल खाती हैं' },
     caption: {
-      en: 'When 3 or more people report the same kind of problem within 500 m and 2 hours, the reports get a green tick: verified.',
-      hi: 'जब 3 या ज़्यादा लोग 500 मीटर और 2 घंटे के भीतर एक जैसी समस्या बताते हैं, तो रिपोर्टों पर हरा निशान लगता है: पुष्टि हुई।',
+      en: 'Three devices report flooding within 500 m in two hours. A green tick marks a confirmed report.',
+      hi: 'दो घंटे में 500 मीटर के भीतर तीन डिवाइस से बाढ़ की रिपोर्ट मिली। हरा निशान पुष्टि दिखाता है।',
     },
     seconds: 8,
     clock: min(40),
+    gauge: 48.51,
+    rainMm: 17,
     actions: [
       {
         type: 'reports',
@@ -172,14 +172,14 @@ export const SIM_STEPS: SimStep[] = [
             'flood',
             2,
             36,
-            'Lane behind the temple has knee-deep water.',
+            'Mandir ke peeche wali gali mein ghutne tak paani.',
             'मंदिर के पीछे की गली में घुटनों तक पानी।',
             { photo: '/demo/sim-street.svg' },
           ),
           r(
             's4',
             25.6411,
-            85.0521,
+            85.0515,
             'flood',
             3,
             40,
@@ -191,23 +191,64 @@ export const SIM_STEPS: SimStep[] = [
     ],
   },
   {
-    title: { en: 'Danger zones appear', hi: 'ख़तरे वाले इलाके दिखते हैं' },
+    title: { en: 'Flooding along the river', hi: 'नदी के किनारे बाढ़' },
     caption: {
-      en: 'Verified water reports close together form a danger zone, shown as a soft red ripple. It is drawn live with three.js and grows as more reports arrive.',
-      hi: 'पास-पास की पुष्टि हुई पानी की रिपोर्टें ख़तरे का इलाका बनाती हैं, जो हल्की लाल लहर जैसा दिखता है। यह three.js से बनता है और नई रिपोर्टों के साथ बढ़ता है।',
+      en: 'More streets report water. The red area estimates the extent of flooding from nearby reports.',
+      hi: 'और गलियों से पानी की ख़बर आई। लाल घेरा रिपोर्टों के आधार पर बाढ़ के इलाके का अनुमान है।',
     },
     seconds: 7,
-    clock: min(45),
-    actions: [{ type: 'focus', lat: 25.636, lng: 85.05, zoom: 14 }],
+    clock: min(50),
+    gauge: 48.58,
+    rainMm: 20,
+    actions: [
+      { type: 'focus', lat: 25.638, lng: 85.055, zoom: 14 },
+      {
+        type: 'reports',
+        reports: [
+          r(
+            'east-1',
+            25.642,
+            85.061,
+            'flood',
+            2,
+            44,
+            'Water on the riverside road.',
+            'नदी के पास सड़क पर पानी आ गया।',
+          ),
+          r(
+            'east-2',
+            25.643,
+            85.063,
+            'flood',
+            2,
+            46,
+            'Paani badh raha hai near the jetty.',
+            'घाट के पास पानी बढ़ रहा है।',
+          ),
+          r(
+            'east-3',
+            25.644,
+            85.064,
+            'waterlogging',
+            2,
+            49,
+            'Water has reached the bus stop.',
+            'बस स्टॉप तक पानी पहुँच गया।',
+          ),
+        ],
+      },
+    ],
   },
   {
-    title: { en: 'Trusted sources join the map', hi: 'भरोसेमंद स्रोत भी नक्शे पर' },
+    title: { en: 'The river crosses 48.60 m', hi: 'नदी 48.60 मीटर के पार' },
     caption: {
-      en: 'Official notices get a trusted stamp and are verified by their source. In the live app, news items carry the outlet name and a link. These two are samples.',
-      hi: 'सरकारी सूचना पर भरोसे की मुहर होती है। असली ऐप में ख़बरों के साथ अख़बार का नाम और लिंक होता है। ये दोनों नमूने हैं।',
+      en: 'A sample district notice appears with a star. The news pin is an unverified mention.',
+      hi: 'तारे से ज़िले की नमूना सूचना दिखती है। ख़बर के पिन की पुष्टि नहीं हुई है।',
     },
-    seconds: 9,
+    seconds: 8,
     clock: min(60),
+    gauge: 48.63,
+    rainMm: 24,
     actions: [
       {
         type: 'reports',
@@ -215,7 +256,7 @@ export const SIM_STEPS: SimStep[] = [
           r(
             's5',
             25.6455,
-            85.0585,
+            85.065,
             'flood',
             2,
             58,
@@ -247,23 +288,27 @@ export const SIM_STEPS: SimStep[] = [
     ],
   },
   {
-    title: { en: 'Your area report', hi: 'आपके इलाके की रिपोर्ट' },
+    title: { en: 'Water is close to home', hi: 'पानी घर के करीब है' },
     caption: {
-      en: '"My area report" checks everything within 1 km of you: the nearest danger zone, verified reports and the closest safe spot. You are close, so it says Watch, with what to prepare.',
-      hi: '"मेरे इलाके की रिपोर्ट" आपके 1 किमी के भीतर सब देखती है: पास का ख़तरे वाला इलाका, पुष्टि हुई रिपोर्टें और सबसे नज़दीकी सुरक्षित जगह। आप पास हैं, इसलिए यह "सावधान" कहती है।',
+      en: 'Your home is just outside the red area. Your area report shows the distance and what to prepare.',
+      hi: 'आपका घर लाल घेरे से थोड़ा बाहर है। इलाके की रिपोर्ट में दूरी और तैयारी के कदम देखें।',
     },
-    seconds: 10,
+    seconds: 8,
     clock: min(70),
-    actions: [{ type: 'rain', level: 0.8 }, { type: 'areaReport' }],
+    gauge: 48.68,
+    rainMm: 27,
+    actions: [{ type: 'areaReport' }],
   },
   {
-    title: { en: 'The water reaches your street', hi: 'पानी आपकी गली तक' },
+    title: { en: 'Your street is affected', hi: 'आपकी गली में पानी' },
     caption: {
-      en: 'New reports come from your own street, so the zone now covers your home. The app asks you, calmly, to tell it how you are.',
-      hi: 'आपकी गली से नई रिपोर्टें आती हैं, अब इलाका आपके घर तक है। ऐप शांति से पूछता है कि आप कैसे हैं।',
+      en: '“Paani darwaze tak aa gaya.” The zone now covers your home. Try a check-in below.',
+      hi: '“पानी दरवाज़े तक आ गया।” आपका घर अब घेरे में है। नीचे अपनी स्थिति चुनें।',
     },
-    seconds: 10,
+    seconds: 12,
     clock: min(95),
+    gauge: 48.77,
+    rainMm: 36,
     actions: [
       {
         type: 'reports',
@@ -305,13 +350,15 @@ export const SIM_STEPS: SimStep[] = [
     ],
   },
   {
-    title: { en: 'Safe routes, spread out', hi: 'सुरक्षित रास्ते, अलग-अलग' },
+    title: { en: 'An urgent district notice', hi: 'ज़िले की ज़रूरी सूचना' },
     caption: {
-      en: 'The app suggests a way out of the zone to a safe spot. Each person gets a different spot or street, so nobody crowds one road. The moving dots are other people.',
-      hi: 'ऐप इलाके से बाहर सुरक्षित जगह तक का रास्ता सुझाता है। हर व्यक्ति को अलग जगह या गली मिलती है, ताकि एक सड़क पर भीड़ न हो। चलते बिंदु दूसरे लोग हैं।',
+      en: 'The green line shows your example route. Dotted lines spread neighbours between relief points.',
+      hi: 'हरा रास्ता आपके लिए एक उदाहरण है। बिंदीदार रेखाएँ पड़ोसियों को अलग-अलग राहत स्थलों तक ले जाती हैं।',
     },
-    seconds: 11,
+    seconds: 8,
     clock: min(100),
+    gauge: 48.8,
+    rainMm: 31,
     actions: [
       {
         type: 'notice',
@@ -323,27 +370,30 @@ export const SIM_STEPS: SimStep[] = [
         },
       },
       { type: 'routes' },
-      { type: 'focus', lat: 25.615, lng: 85.048, zoom: 13 },
     ],
   },
   {
-    title: { en: 'On the way', hi: 'रास्ते में' },
+    title: { en: 'Heading to higher ground', hi: 'ऊँची जगह की ओर' },
     caption: {
-      en: 'You follow your route. The line avoids the zones but cannot see every street, so keep to roads you know and avoid moving water.',
-      hi: 'आप अपने रास्ते पर चलते हैं। रास्ता इलाकों से बचता है पर हर गली नहीं देख सकता, इसलिए जानी-पहचानी सड़कों पर चलें और बहते पानी से बचें।',
+      en: 'Follow the blue dot. These example paths don’t check actual roads or water depth.',
+      hi: 'नीला बिंदु देखें। ये काल्पनिक रास्ते असली सड़कों या पानी की गहराई की जाँच नहीं करते।',
     },
-    seconds: 12,
-    clock: min(110),
-    actions: [{ type: 'rain', level: 0.4 }, { type: 'walk' }],
+    seconds: 11,
+    clock: min(120),
+    gauge: 48.84,
+    rainMm: 18,
+    actions: [{ type: 'walk' }],
   },
   {
     title: { en: 'You reached a safe spot', hi: 'आप सुरक्षित जगह पहुँच गए' },
     caption: {
-      en: 'You are out of the zone. The area report turns calm and shows who to call if anyone needs help. That is the whole walkthrough.',
-      hi: 'आप इलाके से बाहर हैं। रिपोर्ट शांत हो जाती है और मदद के लिए किसे कॉल करें, दिखाती है। यही पूरा वॉकथ्रू है।',
+      en: 'Your blue dot is outside the flood zone. End the simulation to return to the live map.',
+      hi: 'नीला बिंदु बाढ़ के घेरे से बाहर है। असली नक्शे पर लौटने के लिए सिमुलेशन बंद करें।',
     },
-    seconds: 10,
-    clock: min(140),
-    actions: [{ type: 'rain', level: 0.15 }, { type: 'arrive' }, { type: 'areaReport' }],
+    seconds: 5,
+    clock: min(150),
+    gauge: 48.86,
+    rainMm: 5,
+    actions: [{ type: 'arrive' }, { type: 'areaReport' }],
   },
 ];

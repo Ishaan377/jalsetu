@@ -35,19 +35,19 @@ export function summariseRain(
 ): { mm24: number; category: RainCategory } | null {
   const hourly = (json as { hourly?: { time?: unknown; precipitation?: unknown } } | null)?.hourly;
   if (!hourly || !Array.isArray(hourly.time) || !Array.isArray(hourly.precipitation)) return null;
-  const start = Math.floor(now.getTime() / HOUR) * HOUR;
+  const start = Math.floor(now.getTime() / HOUR + 5.5) * HOUR - 5.5 * HOUR;
   let total = 0;
   let valid = 0;
   hourly.time.forEach((t: unknown, i: number) => {
     const v = (hourly.precipitation as unknown[])[i];
     const at = typeof t === 'string' ? Date.parse(`${t}:00+05:30`) : NaN;
-    if (typeof v !== 'number' || Number.isNaN(at)) return;
-    valid++;
+    if (typeof v !== 'number' || !Number.isFinite(v) || v < 0 || Number.isNaN(at)) return;
     if (at >= start && at < start + 24 * HOUR) {
+      valid++;
       total += v;
     }
   });
-  if (valid === 0) return null;
+  if (valid !== 24) return null;
   const mm24 = Math.round(total * 10) / 10;
   return { mm24, category: rainCategory(mm24) };
 }

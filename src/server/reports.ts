@@ -1,7 +1,8 @@
 /** /api/reports: GET the shared live reports for a region, POST a new one. */
 import type { TitleCheck } from '../core/live.js';
+import { createClient } from '@redis/client';
 import { createHash, randomUUID } from 'node:crypto';
-import { MAX_STORED, parseSubmit, publicList } from '../core/live.js';
+import { LIVE_WINDOW_MS, MAX_STORED, parseSubmit, publicList } from '../core/live.js';
 import type { PublicReport, StoredReport } from '../core/live.js';
 import { isRegionId } from '../core/regions.js';
 import type { RateLimiter } from './rateLimit.js';
@@ -23,7 +24,7 @@ export interface ReportsRequest {
 export type ReportsResponse = {
   status: number;
   body:
-    | { reports: PublicReport[] }
+    | { reports: PublicReport[]; waiting: number }
     | { report: PublicReport }
     | {
         error:
@@ -64,7 +65,9 @@ export async function handleReports(
     if (req.method === 'GET') {
       const region = req.query.region;
       if (!isRegionId(region)) return { status: 400, body: { error: 'bad_request' } };
-      return { status: 200, body: { reports: publicList(await deps.store.list(), region, now()) } };
+      const all = publicList(await deps.store.list(), region, now());
+      const reports = all.filter((item) => item.status === 'verified');
+      return { status: 200, body: { reports, waiting: all.length - reports.length } };
     }
     if (req.method !== 'POST') return { status: 405, body: { error: 'bad_request' } };
     if (!sameOrigin(req.origin, req.host)) return { status: 403, body: { error: 'forbidden' } };
@@ -79,8 +82,8 @@ export async function handleReports(
       return { status: 429, body: { error: 'rate_limited' } };
     const { lat, lng, kind, severity, title } = parsed.ok;
     const stored: StoredReport = {
-      lat,
-      lng,
+      lat: Math.round(lat * 1e4) / 1e4,
+      lng: Math.round(lng * 1e4) / 1e4,
       kind,
       severity,
       title,
@@ -119,6 +122,7 @@ export function upstashStore(url: string, token: string, key = 'jalsetu:reports'
   const call = async (cmd: (string | number)[]) => {
     const res = await fetch(url, {
       method: 'POST',
+      signal: AbortSignal.timeout(3000),
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
       body: JSON.stringify(cmd),
     });
@@ -139,12 +143,50 @@ export function upstashStore(url: string, token: string, key = 'jalsetu:reports'
     async add(r) {
       await call(['LPUSH', key, JSON.stringify(r)]);
       await call(['LTRIM', key, 0, MAX_STORED - 1]);
+      await call(['EXPIRE', key, LIVE_WINDOW_MS / 1000]);
+    },
+  };
+}
+
+/** Vercel's Redis integration supplies a native connection URL. Share one connection per instance. */
+export function redisStore(url: string, key = 'jalsetu:reports:v4'): ReportStore {
+  const client = createClient({
+    url,
+    socket: { connectTimeout: 3500, reconnectStrategy: false },
+    disableOfflineQueue: true,
+    commandOptions: { timeout: 3000 },
+  });
+  client.on('error', () => console.warn('Reports storage connection interrupted'));
+  let connecting: Promise<unknown> | undefined;
+  async function ready() {
+    if (client.isReady) return;
+    connecting ??= client.connect().finally(() => {
+      connecting = undefined;
+    });
+    await connecting;
+  }
+  return {
+    async list() {
+      await ready();
+      const rows = await client.zRange(key, 0, MAX_STORED - 1, { REV: true });
+      return rows.map((row) => JSON.parse(row) as StoredReport);
+    },
+    async add(report) {
+      await ready();
+      await client
+        .multi()
+        .zAdd(key, { score: report.at, value: JSON.stringify(report) })
+        .zRemRangeByScore(key, 0, report.at - LIVE_WINDOW_MS - 1)
+        .zRemRangeByRank(key, 0, -MAX_STORED - 1)
+        .expire(key, LIVE_WINDOW_MS / 1000)
+        .exec();
     },
   };
 }
 
 /** The store this deployment uses, or null when no database is set up. */
 export function storeFromEnv(env: Record<string, string | undefined>): ReportStore | null {
+  if (env.REDIS_URL) return redisStore(env.REDIS_URL);
   const url = env.KV_REST_API_URL ?? env.UPSTASH_REDIS_REST_URL;
   const token = env.KV_REST_API_TOKEN ?? env.UPSTASH_REDIS_REST_TOKEN;
   return url && token ? upstashStore(url, token) : null;

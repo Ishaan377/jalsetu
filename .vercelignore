@@ -1,0 +1,14 @@
+.env*
+*.txt
+*.log
+.claude
+.impeccable
+.superpowers
+.taste-skill
+demo-video
+test-results
+playwright-report
+coverage
+dist
+node_modules
+docs/screenshots

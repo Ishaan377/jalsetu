@@ -14,14 +14,17 @@ export function getFix(): Promise<GeoFix | null> {
 }
 
 /** Follows the phone's position until the returned stop function is called. */
-export function watchFix(onFix: (f: GeoFix) => void, onError: () => void): () => void {
+export function watchFix(
+  onFix: (f: GeoFix) => void,
+  onError: (denied: boolean) => void,
+): () => void {
   if (!('geolocation' in navigator)) {
-    onError();
+    onError(true);
     return () => undefined;
   }
   const id = navigator.geolocation.watchPosition(
     (p) => onFix({ lat: p.coords.latitude, lng: p.coords.longitude, accuracyM: p.coords.accuracy }),
-    () => onError(),
+    (err) => onError(err.code === err.PERMISSION_DENIED),
     { enableHighAccuracy: true, timeout: 20_000, maximumAge: 5_000 },
   );
   return () => navigator.geolocation.clearWatch(id);

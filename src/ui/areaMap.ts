@@ -24,12 +24,15 @@ export interface AreaMap {
   ): void;
   setZones(zones: Zone[]): void;
   setSpots(spots: SafeSpot[], label: (s: SafeSpot) => string): void;
-  setYou(p: LatLng | null, label: string): void;
+  setYou(p: LatLng | null, label: string, accuracy?: number): void;
+  onView(moved: (p: LatLng, zoom: number) => void, dragged: () => void): void;
+  pause(value: boolean): void;
   setRoutes(mine: [number, number][] | null, others: RouteAssignment[]): void;
-  walk(mine: [number, number][] | null, others: RouteAssignment[], ms: number): Promise<void>;
+  walk(mine: [number, number][], ms: number): void;
+  cancelWalk(): void;
   setRain(level: number): void;
   focus(lat: number, lng: number, zoom: number): void;
-  fitPatna(): void;
+  fitRoutes(routes: RouteAssignment[]): void;
   refresh(): void;
   destroy(): void;
 }
@@ -75,16 +78,28 @@ export async function openAreaMap(host: HTMLElement, ariaLabel: string): Promise
   host.setAttribute('aria-label', ariaLabel);
   host.setAttribute('role', 'region');
   const map = Lf.map(host, {
-    zoomControl: true,
+    zoomControl: false,
+    minZoom: 4,
+    maxBounds: [
+      [1, 58],
+      [42, 107],
+    ],
+    maxBoundsViscosity: 0.8,
     attributionControl: true,
     preferCanvas: false,
-  }).setView([PATNA.lat, PATNA.lng], 11);
-  Lf.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  }).setView([PATNA.lat, PATNA.lng], 12);
+  Lf.control.zoom({ position: 'topleft' }).addTo(map);
+  map.attributionControl.setPrefix(false);
+  const base = Lf.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    referrerPolicy: 'strict-origin-when-cross-origin',
     maxZoom: 19,
     attribution:
       '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
   }).addTo(map);
 
+  base.on('load', () => {
+    host.classList.toggle('tiles-missing', !host.querySelector('.leaflet-tile-loaded'));
+  });
   // ---------- three.js layer ----------
   const pane = map.createPane('fx');
   pane.style.zIndex = '450';
@@ -134,14 +149,14 @@ export async function openAreaMap(host: HTMLElement, ariaLabel: string): Promise
     rainSeed.set([Math.random(), Math.random(), 0.6 + Math.random() * 0.8], i * 3);
   const rainGeom = new THREE.BufferGeometry();
   rainGeom.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
-  const rainMat = new THREE.LineBasicMaterial({ color: 0x2f5d73, transparent: true, opacity: 0 });
+  const rainMat = new THREE.LineBasicMaterial({ color: 0xabddfb, transparent: true, opacity: 0 });
   const rain = new THREE.LineSegments(rainGeom, rainMat);
   scene.add(rain);
   let rainLevel = 0;
 
   // Other people walking.
   const dotGeom = new THREE.CircleGeometry(5, 20);
-  const dotMat = new THREE.MeshBasicMaterial({ color: 0x0a5470 });
+  const dotMat = new THREE.MeshBasicMaterial({ color: 0x0db4d2 });
   const ringGeom = new THREE.RingGeometry(5, 7, 20);
   const ringMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
   let walkers: {
@@ -191,11 +206,24 @@ export async function openAreaMap(host: HTMLElement, ariaLabel: string): Promise
   map.on('resize', resize);
 
   let raf = 0;
+  let paused = false;
+  let walkFrame = 0;
+  let blank = true;
+  const observer = new ResizeObserver(() => {
+    if (host.clientWidth && host.clientHeight) map.invalidateSize({ pan: false });
+  });
+  observer.observe(host);
   const t0 = performance.now();
   function frame(now: number) {
     raf = requestAnimationFrame(frame);
-    if (!renderer || document.hidden || zooming) return;
-    const still = reduced();
+    if (!renderer || document.hidden || zooming || !host.isConnected) return;
+    if (!zoneMeshes.size && !pulses.length && !rainLevel && !walkers.length) {
+      if (!blank) renderer.clear();
+      blank = true;
+      return;
+    }
+    blank = false;
+    const still = reduced() || paused;
     const time = still ? 2 : (now - t0) / 1000;
     Lf.DomUtil.setPosition(canvas!, map.containerPointToLayerPoint([0, 0]));
     for (const { mesh, zone, born, mat } of zoneMeshes.values()) {
@@ -268,6 +296,7 @@ export async function openAreaMap(host: HTMLElement, ariaLabel: string): Promise
   const spotLayer = Lf.layerGroup().addTo(map);
   const routeLayer = Lf.layerGroup().addTo(map);
   let you: LeafletNS.Marker | null = null;
+  let accuracyRing: LeafletNS.Circle | null = null;
   const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
   function makeMarker(r: MapReport, s: Status, c: MarkerContent, isNew: boolean) {
@@ -289,9 +318,10 @@ export async function openAreaMap(host: HTMLElement, ariaLabel: string): Promise
     });
     m.bindPopup(() => c.card(), {
       className: 'rcard-pop',
-      maxWidth: 280,
+      maxWidth: Math.min(270, Math.max(205, host.clientWidth - 84)),
       minWidth: 220,
-      autoPanPadding: [24, 24],
+      autoPanPaddingTopLeft: [16, 50],
+      autoPanPaddingBottomRight: [16, 60],
       // Panning under a hovering pointer makes the card flicker open and shut.
       autoPan: !fine,
     });
@@ -322,16 +352,31 @@ export async function openAreaMap(host: HTMLElement, ariaLabel: string): Promise
   }
 
   const api: AreaMap = {
+    onView(moved, dragged) {
+      map.on('dragstart', dragged);
+      map.on('moveend', () => moved(map.getCenter(), map.getZoom()));
+    },
+    pause(value) {
+      paused = value;
+    },
     setReports(items, content) {
       const seen = new Set<string>();
       for (const { report, status } of items) {
         seen.add(report.id);
         const have = markers.get(report.id);
-        if (have && have.status === status) continue;
+        if (have && have.status === status) {
+          const next = content(report, status);
+          const el = have.marker.getElement();
+          el?.setAttribute('title', next.label);
+          el?.setAttribute('aria-label', next.label);
+          have.marker.getPopup()?.setContent(() => next.card());
+          continue;
+        }
         const wasOpen = have?.marker.isPopupOpen();
         if (have) reportLayer.removeLayer(have.marker);
         const m = makeMarker(report, status, content(report, status), !have);
         m.addTo(reportLayer);
+        m.getElement()?.setAttribute('aria-label', m.options.title!);
         markers.set(report.id, { marker: m, status });
         if (!have)
           pulse(
@@ -423,7 +468,22 @@ export async function openAreaMap(host: HTMLElement, ariaLabel: string): Promise
         m.addTo(spotLayer);
       }
     },
-    setYou(p, label) {
+    setYou(p, label, accuracy = 0) {
+      if (!p || !accuracy) {
+        accuracyRing?.remove();
+        accuracyRing = null;
+      } else if (accuracyRing) {
+        accuracyRing.setLatLng(p).setRadius(accuracy);
+      } else {
+        accuracyRing = Lf.circle(p, {
+          className: 'gps-accuracy',
+          radius: accuracy,
+          weight: 1.5,
+          color: '#1660ae',
+          fillOpacity: 0.13,
+          interactive: false,
+        }).addTo(map);
+      }
       if (!p) {
         you?.remove();
         you = null;
@@ -441,19 +501,22 @@ export async function openAreaMap(host: HTMLElement, ariaLabel: string): Promise
         you = Lf.marker([p.lat, p.lng], {
           icon,
           keyboard: false,
+          interactive: false,
           title: label,
           alt: label,
           zIndexOffset: 1000,
         }).addTo(map);
-      } else you.setLatLng([p.lat, p.lng]);
+      } else if (!walkFrame) you.setLatLng([p.lat, p.lng]);
+      you.getElement()?.setAttribute('title', label);
     },
     setRoutes(mine, others) {
+      api.cancelWalk();
       routeLayer.eachLayer((l) => !(l as { _zone?: boolean })._zone && routeLayer.removeLayer(l));
       for (const o of others)
         Lf.polyline(o.path, {
-          color: '#0a5470',
-          weight: 3,
-          opacity: 0.35,
+          color: '#7ce6ff',
+          weight: 3.5,
+          opacity: 0.94,
           dashArray: '2 8',
           interactive: false,
         }).addTo(routeLayer);
@@ -477,42 +540,49 @@ export async function openAreaMap(host: HTMLElement, ariaLabel: string): Promise
         return { dot: g, path: o.path, progress: 0 };
       });
     },
-    walk(mine, others, ms) {
-      return new Promise((resolve) => {
-        if (reduced()) {
-          for (const wk of walkers) wk.progress = 1;
-          if (mine && you) you.setLatLng(mine[mine.length - 1]!);
-          return resolve();
-        }
-        const start = performance.now();
-        const speeds = others.map((_, i) => 0.75 + ((i * 37) % 10) / 30);
-        const step = (now: number) => {
-          const t = Math.min(1, (now - start) / ms);
-          walkers.forEach((wk, i) => (wk.progress = Math.min(1, t * speeds[i]! * 1.15)));
-          if (mine && you) {
-            const p = along(mine, t);
-            you.setLatLng([p.lat, p.lng]);
-          }
-          if (t < 1) requestAnimationFrame(step);
-          else resolve();
-        };
-        requestAnimationFrame(step);
-      });
+    cancelWalk() {
+      cancelAnimationFrame(walkFrame);
+      walkFrame = 0;
+    },
+    walk(mine, ms) {
+      api.cancelWalk();
+      let elapsed = 0,
+        last = performance.now();
+      const step = (now: number) => {
+        if (!paused && !document.hidden) elapsed += now - last;
+        last = now;
+        const t = reduced() ? 1 : Math.min(1, elapsed / ms);
+        walkers.forEach((wk, i) => {
+          wk.progress = Math.min(1, t * (1 + ((i * 37) % 10) / 45));
+        });
+        you?.setLatLng(along(mine, t));
+        walkFrame = t < 1 ? requestAnimationFrame(step) : 0;
+      };
+      walkFrame = requestAnimationFrame(step);
     },
     setRain(level) {
       rainLevel = level;
     },
     focus(lat, lng, zoom) {
-      map.flyTo([lat, lng], zoom, { duration: reduced() ? 0 : 1.2 });
+      map.stop().setView([lat, lng], zoom, { animate: false });
     },
-    fitPatna() {
-      map.setView([PATNA.lat, PATNA.lng], 11);
+    fitRoutes(routes) {
+      const points = routes.flatMap((route) => route.path);
+      if (points.length)
+        map.fitBounds(Lf.latLngBounds(points), {
+          paddingTopLeft: [48, host.clientHeight < 350 ? 65 : 115],
+          paddingBottomRight: [40, host.clientHeight < 350 ? 75 : 165],
+          animate: false,
+          maxZoom: 14,
+        });
     },
     refresh() {
       map.invalidateSize();
       resize();
     },
     destroy() {
+      observer.disconnect();
+      api.cancelWalk();
       cancelAnimationFrame(raf);
       renderer?.dispose();
       map.remove();

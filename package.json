@@ -21,6 +21,7 @@
   "type": "module",
   "dependencies": {
     "@google/genai": "^3.9.0",
+    "@redis/client": "^6.4.0",
     "@types/three": "^0.187.0",
     "leaflet": "^1.9.4",
     "three": "^0.187.0",

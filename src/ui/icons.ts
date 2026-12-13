@@ -1,5 +1,16 @@
 /** Authored 24px line icons, 2px stroke, round caps — one consistent set. */
 const PATHS = {
+  map: 'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15 M15 6v15',
+  locate:
+    'M12 2v3 M12 19v3 M2 12h3 M19 12h3 M19 12a7 7 0 1 1-14 0a7 7 0 1 1 14 0 M14 12a2 2 0 1 1-4 0a2 2 0 1 1 4 0',
+  play: 'M7 4l12 8-12 8z',
+  pause: 'M8 5v14 M16 5v14',
+  rain: 'M6 14a4 4 0 0 1-1-7.8A6 6 0 0 1 16 7a4 4 0 0 1 2 7H6z M8 17l-1 3 M13 17l-1 3 M18 17l-1 3',
+  bell: 'M5 11V9a7 7 0 0 1 14 0v2l2 5H3z M10 20a2.5 2.5 0 0 0 4 0',
+  report: 'M6 3h12v18H6z M9 8h6 M9 12h6 M9 16h3',
+  plus: 'M12 5v14 M5 12h14',
+  clock: 'M21 12a9 9 0 1 1-18 0a9 9 0 1 1 18 0 M12 6v6l4 2',
+  check: 'M21 12a9 9 0 1 1-18 0a9 9 0 1 1 18 0 M8 12l3 3 5-6',
   camera: 'M4 8h3l2-3h6l2 3h3v11H4z M12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
   mic: 'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z M5 11a7 7 0 0 0 14 0 M12 18v3',
   stop: 'M7 7h10v10H7z',

@@ -85,9 +85,11 @@ async function loadRain(fix: GeoFix) {
   const key = `${fix.lat.toFixed(2)},${fix.lng.toFixed(2)}`;
   if (key === rainKey || !navigator.onLine) return;
   rainKey = key;
+  store.set({ rain: null }, { render: false });
   try {
     const res = await fetch(rainUrl(fix.lat, fix.lng), { signal: AbortSignal.timeout(8000) });
-    store.set({ rain: summariseRain(await res.json(), new Date()) });
+    const rain = summariseRain(await res.json(), new Date());
+    if (key === rainKey) store.set({ rain });
   } catch {
     /* forecast is optional */
   }
@@ -193,6 +195,9 @@ function loadDemo(id: string) {
 
 function newReport() {
   stopSpeaking();
+  mapToken = null;
+  addedId = null;
+  addedNote = null;
   const s = store.get();
   store.set({
     ...initialState(),
@@ -208,27 +213,12 @@ function newReport() {
 
 // ---------- My area tab ----------
 
-/** Reports made on this device. Kept in memory only: nothing is stored or sent. */
 const area = createAreaTab({
   lang: () => store.get().lang,
-  fix: () => store.get().fix,
-  async requestFix() {
-    store.set({ locOn: true, locStatus: 'locating' }, { render: false });
-    const fix = await getFix();
-    if (!fix) {
-      store.set({ locOn: false, locStatus: 'denied' }, { render: false });
-      return null;
-    }
-    store.set({ fix, locStatus: 'done' }, { render: false });
-    void loadRain(fix);
-    return fix;
-  },
-  setFix(fix) {
-    store.set({ fix, locOn: true, locStatus: 'done' }, { render: false });
-  },
+  openReport: () => setTab('report'),
 });
 let addedId: string | null = null;
-let addedNote: 'sentShared' | 'sentLocal' | null = null;
+let addedNote: 'sentShared' | 'sentLocal' | 'sentFailed' | null = null;
 /** Server stamp for the current report's pin title (null for demo, checklist or non-genuine). */
 let mapToken: string | null = null;
 
@@ -252,7 +242,14 @@ function kindFor(d: Derived): ReportKind {
 
 function addToMap(d: Derived) {
   const s = store.get();
-  if (!s.fix) return;
+  if (
+    !s.fix ||
+    s.demo ||
+    !d.record.is_genuine ||
+    addedId === 'sending' ||
+    myReports.list().some((r) => r.id === addedId)
+  )
+    return;
   const summary = (d.record.summary || s.text).slice(0, 240);
   const t = d.record.map_title;
   const title = mapToken && t.en && t.hi ? { title: t, token: mapToken } : {};
@@ -269,8 +266,10 @@ function addToMap(d: Derived) {
       ...(s.image ? { photo: s.image.previewUrl } : {}),
     })
     .then((m) => {
-      addedId = m.id;
-      addedNote = m.state === 'sent' ? 'sentShared' : 'sentLocal';
+      if (store.get().base !== s.base) return;
+      addedId = m?.id ?? null;
+      addedNote =
+        m?.state === 'sent' ? 'sentShared' : m?.state === 'failed' ? 'sentFailed' : 'sentLocal';
       render();
     });
 }
@@ -278,45 +277,54 @@ function addToMap(d: Derived) {
 function renderAddToMap(d: Derived) {
   const s = store.get();
   const L = s.lang;
-  const added = addedId && myReports.list().some((r) => r.id === addedId);
+  const added = myReports.list().find((r) => r.id === addedId);
   return h(
     'section',
     { class: 'card add-map' },
     h('h2', {}, at('addToMap', L)),
-    h('p', { class: 'small muted' }, at(s.fix ? 'addToMapHint' : 'addNeedsLocation', L)),
+    d.record.is_genuine && !added
+      ? h('p', { class: 'small muted' }, at(s.fix ? 'addToMapHint' : 'addNeedsLocation', L))
+      : null,
+    !added && d.record.is_genuine && s.fix && mapToken
+      ? h('p', { class: 'pin-preview' }, icon('pin'), d.record.map_title[L])
+      : null,
     !d.record.is_genuine
-      ? h('p', { class: 'note warn', role: 'status' }, at('notGenuine', L, { why: d.record.not_genuine_reason ?? '' }))
-      : added
       ? h(
           'p',
-          { class: 'note ok', role: 'status' },
-          at(addedNote ?? 'addedToMap', L),
-          ' ',
-          h(
-            'button',
-            {
-              type: 'button',
-              class: 'btn-text',
-              onClick: () => {
-                setTab('area');
-                area.focusMine(addedNote ?? undefined);
-              },
-            },
-            at('viewMap', L),
-          ),
+          { class: 'note warn', role: 'status' },
+          at('notGenuine', L, { why: d.record.not_genuine_reason ?? '' }),
         )
-      : s.fix
+      : added
         ? h(
-            'button',
-            {
-              type: 'button',
-              class: 'btn btn-secondary',
-              onClick: () => addToMap(d),
-              disabled: addedId === 'sending',
-            },
-            at('addToMap', L),
+            'p',
+            { class: 'note ok', role: 'status' },
+            at(addedNote ?? 'addedToMap', L),
+            ' ',
+            h(
+              'button',
+              {
+                type: 'button',
+                class: 'btn-text',
+                onClick: () => {
+                  setTab('area');
+                  area.focusMine(added, addedNote ?? 'sentLocal');
+                },
+              },
+              at('viewMap', L),
+            ),
           )
-        : null,
+        : s.fix
+          ? h(
+              'button',
+              {
+                type: 'button',
+                class: 'btn btn-secondary',
+                onClick: () => addToMap(d),
+                disabled: addedId === 'sending',
+              },
+              at('addToMap', L),
+            )
+          : null,
   );
 }
 
@@ -344,6 +352,7 @@ function tabs() {
           }
         },
       },
+      icon(id === 'area' ? 'map' : 'report'),
       label,
     );
   return h(
@@ -393,6 +402,7 @@ function header() {
           h('span', { class: 'brand-sub' }, t('tagline', L)),
         ),
       ),
+      tabs(),
       h(
         'div',
         { class: 'top-actions' },
@@ -402,10 +412,12 @@ function header() {
             type: 'button',
             class: 'lang menu-btn',
             'aria-haspopup': 'dialog',
+            'aria-label': at('menu', L),
+            id: 'menu-button',
             onClick: () => area.openMenu(),
           },
           h('span', { class: 'menu-icon', 'aria-hidden': 'true' }),
-          at('menu', L),
+          h('span', { class: 'menu-text' }, at('menu', L)),
         ),
         h(
           'button',
@@ -413,7 +425,7 @@ function header() {
             type: 'button',
             class: 'lang',
             lang: L === 'en' ? 'hi' : 'en',
-            'aria-label': t('langToggleLabel', L),
+            'aria-label': `${t('langToggle', L)} · ${t('langToggleLabel', L)}`,
             onClick: () => setLang(L === 'en' ? 'hi' : 'en'),
           },
           t('langToggle', L),
@@ -443,6 +455,7 @@ function render() {
   if (!s.online) main.push(h('p', { class: 'note warn', role: 'status' }, t('offline', L)));
 
   const onArea = s.tab === 'area';
+  app.classList.toggle('is-area', onArea);
   if (onArea) main.push(area.el);
   if (!onArea && s.view === 'analysing') main.push(renderAnalysing(s));
   if (!onArea && s.view === 'input') {
@@ -521,7 +534,7 @@ function render() {
       }),
     );
     if (s.fix) main.push(h('div', { 'data-slot': 'map', class: 'card map-card' }));
-    main.push(renderAddToMap(d));
+    if (!s.demo) main.push(renderAddToMap(d));
     if (!s.checklist) main.push(renderUnderstood(s, d));
     main.push(renderConditions(s, d));
     main.push(
@@ -535,7 +548,7 @@ function render() {
 
   app.replaceChildren(
     h('a', { class: 'skip-link', href: '#main' }, t('skipToMain', L)),
-    h('div', { class: 'topbar' }, header(), tabs()),
+    h('div', { class: 'topbar' }, header()),
     h(
       'main',
       { id: 'main', tabindex: -1, role: 'tabpanel', 'aria-labelledby': `tab-${s.tab}` },

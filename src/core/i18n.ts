@@ -2,7 +2,7 @@ import type { Lang } from './types.js';
 
 const en = {
   appName: 'JalSetu',
-  tagline: 'Patna emergency helper',
+  tagline: 'Emergency report helper',
   notOfficial: 'Not an official service. Life at risk? Call 112.',
   call112: 'Call 112',
   langToggle: 'हिंदी',
@@ -106,7 +106,7 @@ const en = {
   offline: 'You are offline. Contacts, safety steps and the checklist still work.',
   translationNote: 'Hindi translation by the team — please report errors.',
   privacy:
-    'Nothing you enter is stored. Photos are re-saved on your phone without location data before upload.',
+    'Analysis sends your input to Gemini. Photos are stripped of location metadata first. Only reports you add to the map are saved in My reports and sent for confirmation.',
   aiLabel: 'Gemini read your report. Check these facts — AI can make mistakes.',
   footerSources: 'Sources and how it works',
   callNow: 'Call',
@@ -127,7 +127,7 @@ export type StringKey = keyof typeof en;
 
 const hi: Record<StringKey, string> = {
   appName: 'जलसेतु',
-  tagline: 'पटना आपातकालीन सहायक',
+  tagline: 'आपातकालीन रिपोर्ट सहायक',
   notOfficial: 'यह आधिकारिक सेवा नहीं है। जान खतरे में है? 112 पर कॉल करें।',
   call112: '112 पर कॉल करें',
   langToggle: 'English',
@@ -229,7 +229,7 @@ const hi: Record<StringKey, string> = {
   offline: 'आप ऑफ़लाइन हैं। संपर्क, सुरक्षा कदम और चेकलिस्ट फिर भी काम करते हैं।',
   translationNote: 'हिंदी अनुवाद टीम द्वारा — गलती दिखे तो बताएं।',
   privacy:
-    'आप जो भी डालते हैं वह सहेजा नहीं जाता। अपलोड से पहले फोटो आपके फ़ोन पर ही लोकेशन डेटा हटाकर दोबारा सेव होती है।',
+    'विश्लेषण के लिए आपकी जानकारी Gemini को जाती है। पहले फ़ोटो से लोकेशन डेटा हटता है। नक्शे पर जोड़ी गई रिपोर्टें ही मेरी रिपोर्टें में सहेजी और पुष्टि के लिए भेजी जाती हैं।',
   aiLabel: 'Gemini ने आपकी रिपोर्ट पढ़ी। इन बातों को जांच लें — AI से गलती हो सकती है।',
   footerSources: 'स्रोत और यह कैसे काम करता है',
   callNow: 'कॉल करें',

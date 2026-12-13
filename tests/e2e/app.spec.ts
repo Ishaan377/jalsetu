@@ -2,6 +2,8 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
+  await page.route('https://tile.openstreetmap.org/**', (r) => r.abort());
+  await page.route('https://api.open-meteo.com/**', (r) => r.abort());
   // Block real Gemini calls: every API test states what the server answers.
   await page.route('**/api/analyze', (r) =>
     r.fulfill({ status: 503, contentType: 'application/json', body: '{"error":"ai_busy"}' }),
@@ -171,6 +173,9 @@ function sampleRecord() {
   flags.water_rising = { value: 'yes', source: 'reported', evidence: 'water levels are rising' };
   return {
     hazards: ['flood'],
+    map_title: { en: 'Children trapped near a school', hi: 'स्कूल के पास बच्चे फँसे हैं' },
+    is_genuine: true,
+    not_genuine_reason: null,
     summary: 'Children stuck near a school; roads blocked; water rising.',
     reporter_relation: 'on_site',
     location: {
@@ -193,3 +198,89 @@ function sampleRecord() {
       'Children are stuck near the school, roads are blocked and water levels are rising.',
   };
 }
+
+test('a rejected report cannot be shared on the map', async ({ page }) => {
+  await page.route('**/api/analyze', (r) =>
+    r.fulfill({
+      json: {
+        record: { ...sampleRecord(), is_genuine: false, not_genuine_reason: 'Sample exercise' },
+      },
+    }),
+  );
+  await page.getByRole('textbox', { name: 'What is happening?' }).fill('This is a test');
+  await page.getByRole('button', { name: 'Analyse report' }).click();
+  await expect(page.locator('.add-map')).toContainText('Sample exercise');
+  await expect(page.locator('.add-map button')).toHaveCount(0);
+});
+
+test('demo reports cannot reach the shared map', async ({ page }) => {
+  await page.getByRole('button', { name: 'Children stuck near school' }).click();
+  await expect(page.locator('.level')).toBeVisible();
+  await expect(page.locator('.add-map')).toHaveCount(0);
+});
+
+test('only the signed title goes on a shared pin and a new report clears the stamp', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['geolocation']);
+  await context.setGeolocation({ latitude: 25.615, longitude: 85.131, accuracy: 20 });
+  await page.route('**/api/analyze', (r) =>
+    r.fulfill({ json: { record: sampleRecord(), mapToken: 'sample-stamp' } }),
+  );
+  const submissions: Record<string, unknown>[] = [];
+  await page.route('**/api/reports', (r) => {
+    submissions.push(r.request().postDataJSON());
+    return r.fulfill({ status: 201, json: { report: { id: 'report-1', status: 'unconfirmed' } } });
+  });
+  await page
+    .getByRole('textbox', { name: 'What is happening?' })
+    .fill('Children stuck near school. Personal detail.');
+  const sw = page.getByRole('switch', { name: 'Share my location' });
+  await sw.click();
+  await expect(sw).toHaveAttribute('aria-checked', 'true');
+  await page.getByRole('button', { name: 'Analyse report' }).click();
+  await page.locator('.add-map button').click();
+  await expect(page.locator('.add-map')).toContainText('Sent.');
+  expect(submissions[0]).toMatchObject({ title: sampleRecord().map_title, token: 'sample-stamp' });
+  expect(submissions[0]).not.toHaveProperty('text');
+  expect(submissions[0]).not.toHaveProperty('photo');
+  await page.locator('.back-link').click();
+  await page.getByRole('button', { name: /checklist instead/i }).click();
+  await page.locator('.hazards label', { hasText: 'Flood' }).click();
+  await page.locator('.add-map button').click();
+  await expect(page.locator('.add-map')).toContainText('Sent.');
+  expect(submissions).toHaveLength(2);
+  expect(submissions[1]).not.toHaveProperty('token');
+  await page.locator('.add-map button').click();
+  await page.locator('#menu-button').click();
+  await expect(page.locator('#drawer-mine .mr')).toHaveCount(2);
+});
+
+test('after the first online visit the checklist works on an offline reload', async ({
+  page,
+  context,
+}) => {
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+    if (!navigator.serviceWorker.controller) {
+      await new Promise<void>((resolve) =>
+        navigator.serviceWorker.addEventListener('controllerchange', () => resolve(), {
+          once: true,
+        }),
+      );
+    }
+  });
+  await context.setOffline(true);
+  try {
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.locator('#tab-report').click();
+    await page.getByRole('button', { name: /checklist instead/i }).click();
+    await page.locator('.hazards label', { hasText: 'Flood' }).click();
+    await page.locator('fieldset.tri', { hasText: 'People trapped' }).getByText('Yes').click();
+    await expect(page.locator('.level')).toHaveText('CRITICAL');
+    await expect(page.locator('.contact .num').first()).toHaveText('112');
+  } finally {
+    await context.setOffline(false);
+  }
+});

@@ -21,6 +21,9 @@ export interface MapReport {
   /** 1 = minor, 2 = serious, 3 = people at risk. */
   severity: 1 | 2 | 3;
   sourceName?: string;
+  link?: string;
+  /** Number of different local senders in the matching two-hour window. */
+  reporters?: number;
   photo?: string;
   /** Official notices can mark an area directly, in metres. */
   zoneM?: number;
@@ -82,20 +85,43 @@ function sameKind(a: ReportKind, b: ReportKind) {
  * official notice of the same kind covers it. Official notices are verified by their source.
  * News items are shown as "from news", never as verified on their own.
  */
-export function statusOf(r: MapReport, all: MapReport[]): Status {
-  if (r.status) return r.status;
-  if (r.origin === 'official') return 'verified';
+export function confirmation(
+  r: MapReport,
+  all: MapReport[],
+): { status: Status; reporters: number } {
+  if (r.origin === 'news') return { status: 'unconfirmed', reporters: 0 };
+  if (r.origin === 'official') return { status: 'verified', reporters: 0 };
+  if (r.status) return { status: r.status, reporters: r.reporters ?? 1 };
   const near = all.filter(
     (o) =>
+      o.origin !== 'news' &&
       sameKind(o.kind, r.kind) &&
       Math.abs(o.at - r.at) <= VERIFY_WINDOW_MS &&
       distanceM(o, r) <= (o.origin === 'official' && o.zoneM ? o.zoneM : VERIFY_RADIUS_M),
   );
-  if (near.some((o) => o.origin === 'official')) return 'verified';
-  const senders = new Set(
-    near.filter((o) => o.origin === 'resident').map((o) => o.by ?? `id:${o.id}`),
-  );
-  return senders.size >= VERIFY_COUNT ? 'verified' : 'unconfirmed';
+  // A report at noon cannot join 10:15 and 13:45 into one two-hour event.
+  const rows = near.filter((o) => o.origin === 'resident').sort((a, b) => a.at - b.at);
+  const sender = (o: MapReport) => o.by ?? `id:${o.id}`;
+  const counts = new Map<string, number>();
+  let start = 0,
+    reporters = 0;
+  for (const row of rows) {
+    while (row.at - rows[start]!.at > VERIFY_WINDOW_MS) {
+      const key = sender(rows[start++]!);
+      const left = counts.get(key)! - 1;
+      if (left) counts.set(key, left);
+      else counts.delete(key);
+    }
+    const key = sender(row);
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+    reporters = Math.max(reporters, counts.size);
+  }
+  const verified = reporters >= VERIFY_COUNT || near.some((o) => o.origin === 'official');
+  return { status: verified ? 'verified' : 'unconfirmed', reporters };
+}
+
+export function statusOf(r: MapReport, all: MapReport[]): Status {
+  return confirmation(r, all).status;
 }
 
 // ---------- danger zones ----------
@@ -155,11 +181,32 @@ export interface AreaReport {
   level: AreaLevel;
   /** Distance to the nearest danger zone's edge (0 when inside). */
   zoneEdgeM: number | null;
+  zoneDirection: Bi | null;
   nearby: { report: MapReport; status: Status; distanceM: number }[];
   verifiedNearby: number;
   spot: { spot: SafeSpot; distanceM: number } | null;
   /** Ask the person to report their own situation. */
   askToReport: boolean;
+}
+
+const directions: Bi[] = [
+  { en: 'north', hi: 'उत्तर' },
+  { en: 'northeast', hi: 'उत्तर-पूर्व' },
+  { en: 'east', hi: 'पूर्व' },
+  { en: 'southeast', hi: 'दक्षिण-पूर्व' },
+  { en: 'south', hi: 'दक्षिण' },
+  { en: 'southwest', hi: 'दक्षिण-पश्चिम' },
+  { en: 'west', hi: 'पश्चिम' },
+  { en: 'northwest', hi: 'उत्तर-पश्चिम' },
+];
+
+export function direction(
+  from: { lat: number; lng: number },
+  to: { lat: number; lng: number },
+): Bi {
+  const east = (to.lng - from.lng) * Math.cos((from.lat * Math.PI) / 180);
+  const angle = Math.atan2(east, to.lat - from.lat);
+  return directions[(Math.round((angle * 4) / Math.PI) + 8) % 8]!;
 }
 
 export function assessArea(
@@ -169,6 +216,7 @@ export function assessArea(
   zones = dangerZones(all),
 ): AreaReport {
   const nearby = all
+    .filter((report) => report.origin !== 'news')
     .map((report) => ({ report, status: statusOf(report, all), distanceM: distanceM(at, report) }))
     .filter((n) => n.distanceM <= NEARBY_M && !n.report.mine)
     .sort((a, b) => a.distanceM - b.distanceM);
@@ -188,6 +236,7 @@ export function assessArea(
   return {
     level,
     zoneEdgeM,
+    zoneDirection: zoneEdgeM ? direction(at, zones[edges.indexOf(zoneEdgeM)]!) : null,
     nearby,
     verifiedNearby: nearby.filter((n) => n.status === 'verified').length,
     spot: safe[0] ?? null,
@@ -228,8 +277,8 @@ export function areaAdvice(level: AreaLevel): Bi[] {
     ];
   return [
     {
-      en: 'No danger has been reported near you. Keep an eye on updates.',
-      hi: 'आपके पास कोई ख़तरा रिपोर्ट नहीं हुआ है। अपडेट देखते रहें।',
+      en: 'The map can miss hazards. Check official updates and conditions around you.',
+      hi: 'नक्शे पर सभी ख़तरे नहीं दिख सकते। सरकारी सूचनाएँ और आसपास की स्थिति देखते रहें।',
     },
   ];
 }

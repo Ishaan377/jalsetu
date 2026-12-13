@@ -84,16 +84,28 @@ function localApi(): Plugin {
         res.setHeader('Content-Type', 'application/json');
         res.end(JSON.stringify(result.body));
       });
+      server.middlewares.use('/api/news', async (req, res) => {
+        const { loadNews } = await server.ssrLoadModule('/src/server/news.ts');
+        const region = new URL(req.url ?? '/', 'http://localhost').searchParams.get('region');
+        res.setHeader('Content-Type', 'application/json');
+        try {
+          res.end(JSON.stringify({ news: await loadNews(region) }));
+        } catch {
+          res.statusCode = 502;
+          res.end(JSON.stringify({ error: 'feed_unavailable' }));
+        }
+      });
       server.middlewares.use('/api/alerts', async (req, res) => {
-        const { forRegion, loadAlerts } = await server.ssrLoadModule('/src/server/alerts.ts');
+        const { regionalAlerts } = await server.ssrLoadModule('/src/server/alerts.ts');
         const url = new URL(req.url ?? '/', 'http://localhost');
         res.setHeader('Content-Type', 'application/json');
         try {
           const region = url.searchParams.get('region');
-          if (region !== 'patna' && region !== 'udupi') throw new Error('region');
+          if (region !== 'patna' && region !== 'udupi' && region !== 'india')
+            throw new Error('region');
           res.end(
             JSON.stringify({
-              alerts: forRegion(await loadAlerts(), region),
+              alerts: await regionalAlerts(region, url.searchParams.get('state')),
               source: 'NDMA SACHET',
               fetchedAt: Date.now(),
             }),
@@ -107,16 +119,22 @@ function localApi(): Plugin {
   };
 }
 
-/** Build only: emit /sw.js precaching the app shell, data and assets (Leaflet stays online-only). */
+/** Run after CSS extraction so the manifest excludes temporary, discarded JS chunks. */
 function serviceWorker(): Plugin {
   return {
     name: 'jalsetu-sw',
     apply: 'build',
+    enforce: 'post',
     generateBundle(_options, bundle) {
       const assets = Object.keys(bundle)
-        .filter((f) => !f.endsWith('.map') && !/leaflet/i.test(f) && f !== 'index.html')
+        .filter((f) => !f.endsWith('.map') && f !== 'index.html')
         .map((f) => '/' + f);
-      assets.push('/favicon.svg', ...readdirSync('public/fonts').map((f) => `/fonts/${f}`));
+      assets.push(
+        '/favicon.svg',
+        ...['fonts', 'demo'].flatMap((dir) =>
+          readdirSync('public/' + dir).map((f) => `/${dir}/${f}`),
+        ),
+      );
       const version = Date.now().toString(36);
       const source = readFileSync('src/sw-template.js', 'utf8')
         .replace('__ASSETS__', JSON.stringify(assets))

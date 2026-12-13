@@ -35,7 +35,9 @@ const DEVICE = 'jalsetu.device.v1';
 function read(): MyReport[] {
   try {
     const v = JSON.parse(localStorage.getItem(KEY) ?? '[]') as unknown;
-    return Array.isArray(v) ? (v as MyReport[]) : [];
+    return Array.isArray(v)
+      ? (v as MyReport[]).map((r) => (r.state === 'sending' ? { ...r, state: 'failed' } : r))
+      : [];
   } catch {
     return [];
   }
@@ -84,7 +86,7 @@ export const myReports = {
     items = [entry, ...items].slice(0, 100);
     save();
     await this.send(entry.id);
-    return items.find((x) => x.id === entry.id)!;
+    return items.find((x) => x.id === entry.id);
   },
   async send(id: string) {
     const r = items.find((x) => x.id === id);
@@ -94,6 +96,7 @@ export const myReports = {
     try {
       const res = await fetch('/api/reports', {
         method: 'POST',
+        signal: AbortSignal.timeout(12000),
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           lat: r.lat,
