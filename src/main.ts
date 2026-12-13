@@ -371,3 +371,10 @@ window.addEventListener('offline', () => store.set({ online: false }));
 onVoicesReady(() => store.get().view === 'result' && render());
 document.documentElement.lang = 'en';
 render();
+
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener(
+    'load',
+    () => void navigator.serviceWorker.register('/sw.js').catch(() => undefined),
+  );
+}

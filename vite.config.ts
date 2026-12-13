@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { defineConfig, loadEnv } from 'vite';
 import type { Plugin } from 'vite';
 
@@ -48,7 +49,26 @@ function localApi(): Plugin {
   };
 }
 
+/** Build only: emit /sw.js precaching the app shell, data and assets (Leaflet stays online-only). */
+function serviceWorker(): Plugin {
+  return {
+    name: 'jalsetu-sw',
+    apply: 'build',
+    generateBundle(_options, bundle) {
+      const assets = Object.keys(bundle)
+        .filter((f) => !f.endsWith('.map') && !/leaflet/i.test(f) && f !== 'index.html')
+        .map((f) => '/' + f);
+      assets.push('/favicon.svg');
+      const version = Date.now().toString(36);
+      const source = readFileSync('src/sw-template.js', 'utf8')
+        .replace('__ASSETS__', JSON.stringify(assets))
+        .replace('__VERSION__', version);
+      this.emitFile({ type: 'asset', fileName: 'sw.js', source });
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [localApi()],
+  plugins: [localApi(), serviceWorker()],
   build: { target: 'es2022', sourcemap: false },
 });
