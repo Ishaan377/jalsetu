@@ -56,3 +56,7 @@ Vercel env has only the 3 GEMINI_* vars. Upstash Redis is NOT connected to this 
 ## Facts for the user's questions
 - Verification is rule-based, not Gemini: ≥3 different devices, same kind, within 500 m and 2 h, or official alert.
 - Gemini free tier is enough: map, simulation, checklist and demos make no Gemini calls.
+
+## Design-check findings to fix (Impeccable hook, src/styles.css from the merged v2 handoff)
+- L1754 and L1794: one-sided accent border on a rounded box (side-tab). Use a full border, a tint or a leading label.
+- L2020: thick accent border on a rounded card. Drop the border or the radius.
