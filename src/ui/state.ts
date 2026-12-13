@@ -44,6 +44,7 @@ export interface AppState {
   reportDraft: string | null;
   rain: { mm24: number; category: RainCategory } | null;
   online: boolean;
+  tab: 'area' | 'report';
 }
 
 export function initialState(): AppState {
@@ -69,6 +70,7 @@ export function initialState(): AppState {
     reportDraft: null,
     rain: null,
     online: typeof navigator === 'undefined' ? true : navigator.onLine,
+    tab: 'area',
   };
 }
 

@@ -14,17 +14,16 @@ mkdirSync(cache, { recursive: true });
 const out = mkdtempSync(join(cache, 'jalsetu-fn-'));
 try {
   execSync(
-    `npx tsc --ignoreConfig api/analyze.ts --outDir "${out}" --rootDir . --module esnext --target es2022 --moduleResolution bundler --skipLibCheck --resolveJsonModule --esModuleInterop`,
+    `npx tsc --ignoreConfig api/analyze.ts api/reports.ts api/alerts.ts --outDir "${out}" --rootDir . --module esnext --target es2022 --moduleResolution bundler --skipLibCheck --resolveJsonModule --esModuleInterop`,
     { stdio: 'inherit' },
   );
   writeFileSync(join(out, 'package.json'), '{"type":"module"}');
-  execSync(
-    `node -e "import('${pathToFileURL(join(out, 'api', 'analyze.js')).href}').then(m=>{if(typeof m.default!=='function')throw new Error('no default export');console.log('function loads OK')})"`,
-    {
-      stdio: 'inherit',
-      cwd: process.cwd(),
-    },
-  );
+  for (const fn of ['analyze', 'reports', 'alerts']) {
+    execSync(
+      `node -e "import('${pathToFileURL(join(out, 'api', fn + '.js')).href}').then(m=>{if(typeof m.default!=='function')throw new Error('no default export');console.log('${fn} function loads OK')})"`,
+      { stdio: 'inherit', cwd: process.cwd() },
+    );
+  }
 } finally {
   rmSync(out, { recursive: true, force: true });
 }

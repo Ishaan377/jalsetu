@@ -42,6 +42,24 @@ It is scoped to one place, **Patna district, Bihar**, so that every phone number
 - **Reporting for someone else** is a first-class mode: steps become "Tell them: …" plus "call the Patna District Control Room as well; if you call 112 from outside Bihar, say the emergency is in Patna district".
 - **A location rescuers can use.** GPS pin (draggable, OpenStreetMap), a Google Maps link in the report, and an on-device check of whether the pin is inside Patna district. Points within 3 km outside the simplified boundary count as "not sure", so towns on the edge (e.g. Mokama) never lose Patna contacts.
 
+## My area map and flood simulation
+
+The app opens on **My area**, a map of Patna. **Report** keeps the original flow, and a finished report can be added to the map with its photo.
+
+- **Markers and trust:** hovering a marker shows its card. A green ✓ means verified (3 similar reports within 500 m and 2 hours, or an official notice). An orange ? means not confirmed yet. Official notices carry a stamp, and news items show the outlet's name; news alone never verifies anything (`src/core/area.ts`).
+- **Danger zones:** verified water reports are grouped into zones and drawn with a red, wavy, semi-transparent three.js shader over the Leaflet map. It falls back to plain circles without WebGL and stays still with reduced motion.
+- **Safe spots and routes:** if your area reads as danger, the app asks what you see, gives calm steps and suggests a direction to the nearest safe spot outside the zones. Routes come from a small grid A* that avoids zones and spreads people across roads and spots, so not everyone is sent the same way. A route is a suggested direction, not navigation; follow officials and local knowledge.
+- **Outside Patna:** visitors outside the map's bounds are told up front that the area features may not apply.
+- **Run the simulation:** a guided 10-step walkthrough of a fictional Danapur flood (Sept 2026) for judges, with reports popping up, verification, zones, sample official and news items, an urgent notice, rerouting and other people's routes. Every place, notice and person in it is made up and labelled as a simulation.
+
+### Live mode (the real map)
+
+- **Areas:** Patna, and Udupi with Manipal. The map follows your GPS when you turn on **Live location**, and switches area by itself; you can also pick an area.
+- **Government announcements** sit beside the map (above it on phones), from India's national alert feed NDMA SACHET (IMD, CWC and state disaster-authority alerts), fetched by `api/alerts.ts` and filtered to the area. Nothing is made up: if the feed can't be reached, the panel says so.
+- **Shared live reports** go through `api/reports.ts`. A report shows on everyone's map only once it is verified: 3 different phones report the same kind of problem within 500 m and 2 hours. Several reports from one phone count once. Until then it waits in **Menu → My reports**, which keeps every report made on this device with its status. Photos stay on the phone and are not uploaded.
+- **Database:** shared reports need an Upstash Redis database (Vercel → Storage → Upstash for Redis, which sets `KV_REST_API_URL` and `KV_REST_API_TOKEN`). Without one, the app says shared reports are off and keeps reports on the device. `npm run dev` uses an in-memory store, so reports are shared between browser tabs on the same machine.
+- Safe spots and routes are only drawn in the simulation; the live map draws no shelters, because no official shelter list is wired in yet.
+
 ## Architecture
 
 ```mermaid

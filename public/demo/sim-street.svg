@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="Illustration: a lane with water up to the doorsteps">
+<rect width="320" height="200" fill="#cfd8dc"/>
+<rect x="0" y="40" width="110" height="120" fill="#b0a48c"/><rect x="210" y="30" width="110" height="130" fill="#a89a80"/>
+<rect x="30" y="70" width="24" height="30" fill="#5d4e37"/><rect x="250" y="60" width="26" height="30" fill="#5d4e37"/>
+<rect x="66" y="105" width="30" height="55" fill="#4e3f2a"/><rect x="226" y="100" width="30" height="60" fill="#4e3f2a"/>
+<path d="M0 138 Q40 132 80 138 T160 138 T240 138 T320 138 V200 H0Z" fill="#5f7f8c" opacity=".92"/>
+<path d="M0 150 Q40 144 80 150 T160 150 T240 150 T320 150" stroke="#9fb8c2" stroke-width="3" fill="none"/>
+<path d="M0 170 Q40 164 80 170 T160 170 T240 170 T320 170" stroke="#9fb8c2" stroke-width="2" fill="none"/>
+<text x="160" y="22" font-family="sans-serif" font-size="13" text-anchor="middle" fill="#263238">Illustration (simulation)</text>
+</svg>

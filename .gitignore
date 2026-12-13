@@ -20,3 +20,4 @@ demo-video/
 more gemini api.txt
 *api*.txt
 .taste-skill/
+!.env.example

@@ -45,6 +45,56 @@ function localApi(): Plugin {
         res.setHeader('Content-Type', 'application/json');
         res.end(JSON.stringify(result.body));
       });
+      // Live map: an in-memory report store, and the official alert feed when it is reachable.
+      let store: unknown = null;
+      server.middlewares.use('/api/reports', async (req, res) => {
+        const chunks: Buffer[] = [];
+        for await (const c of req) chunks.push(c as Buffer);
+        const raw = Buffer.concat(chunks).toString('utf8');
+        const mod = await server.ssrLoadModule('/src/server/reports.ts');
+        const { createRateLimiter } = await server.ssrLoadModule('/src/server/rateLimit.ts');
+        store ??= mod.storeFromEnv(env) ?? mod.memoryStore();
+        let body: unknown;
+        try {
+          body = raw ? JSON.parse(raw) : null;
+        } catch {
+          body = raw;
+        }
+        const url = new URL(req.url ?? '/', 'http://localhost');
+        const result = await mod.handleReports(
+          {
+            method: req.method ?? 'GET',
+            ip: 'local',
+            query: Object.fromEntries(url.searchParams),
+            body,
+            origin: req.headers.origin,
+            host: req.headers.host,
+          },
+          { store, limiter: createRateLimiter(1000, 60_000) },
+        );
+        res.statusCode = result.status;
+        res.setHeader('Content-Type', 'application/json');
+        res.end(JSON.stringify(result.body));
+      });
+      server.middlewares.use('/api/alerts', async (req, res) => {
+        const { forRegion, loadAlerts } = await server.ssrLoadModule('/src/server/alerts.ts');
+        const url = new URL(req.url ?? '/', 'http://localhost');
+        res.setHeader('Content-Type', 'application/json');
+        try {
+          const region = url.searchParams.get('region');
+          if (region !== 'patna' && region !== 'udupi') throw new Error('region');
+          res.end(
+            JSON.stringify({
+              alerts: forRegion(await loadAlerts(), region),
+              source: 'NDMA SACHET',
+              fetchedAt: Date.now(),
+            }),
+          );
+        } catch {
+          res.statusCode = 502;
+          res.end(JSON.stringify({ error: 'feed_unavailable' }));
+        }
+      });
     },
   };
 }

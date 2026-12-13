@@ -18,6 +18,11 @@ import type { VoiceHandle } from './ui/media.js';
 import type { PinMap } from './ui/map.js';
 import { canSpeak, onVoicesReady, speak, stopSpeaking } from './ui/speak.js';
 import { createStore, derive, initialState } from './ui/state.js';
+import type { Derived } from './ui/state.js';
+import { at } from './core/areaText.js';
+import type { ReportKind } from './core/area.js';
+import { createAreaTab } from './ui/views/area.js';
+import { myReports } from './ui/myReports.js';
 import { modeControl, renderAnalysing, renderInput } from './ui/views/input.js';
 import { renderContacts } from './ui/views/contacts.js';
 import { renderQuestions } from './ui/views/questions.js';
@@ -196,7 +201,149 @@ function newReport() {
     locOn: s.locOn,
     locStatus: s.locStatus,
     rain: s.rain,
+    tab: s.tab,
   });
+}
+
+// ---------- My area tab ----------
+
+/** Reports made on this device. Kept in memory only: nothing is stored or sent. */
+const area = createAreaTab({
+  lang: () => store.get().lang,
+  fix: () => store.get().fix,
+  async requestFix() {
+    store.set({ locOn: true, locStatus: 'locating' }, { render: false });
+    const fix = await getFix();
+    if (!fix) {
+      store.set({ locOn: false, locStatus: 'denied' }, { render: false });
+      return null;
+    }
+    store.set({ fix, locStatus: 'done' }, { render: false });
+    void loadRain(fix);
+    return fix;
+  },
+  setFix(fix) {
+    store.set({ fix, locOn: true, locStatus: 'done' }, { render: false });
+  },
+});
+let addedId: string | null = null;
+let addedNote: 'sentShared' | 'sentLocal' | null = null;
+
+function setTab(tab: 'area' | 'report') {
+  if (tab === store.get().tab) return;
+  if (tab === 'report') area.hide();
+  store.set({ tab });
+  window.scrollTo({ top: 0 });
+}
+
+function kindFor(d: Derived): ReportKind {
+  const hz = d.record.hazards;
+  if (d.urgency.level === 'critical' && (hz.includes('flood') || hz.includes('waterlogging')))
+    return 'rescue';
+  if (hz.includes('flood')) return 'flood';
+  if (hz.includes('waterlogging')) return 'waterlogging';
+  if (hz.includes('electrical')) return 'power';
+  if (hz.includes('road_accident')) return 'road_blocked';
+  return 'other';
+}
+
+function addToMap(d: Derived) {
+  const s = store.get();
+  if (!s.fix) return;
+  const summary = (d.record.summary || s.text).slice(0, 240);
+  addedId = 'sending';
+  render();
+  void myReports
+    .add({
+      lat: s.fix.lat,
+      lng: s.fix.lng,
+      kind: kindFor(d),
+      severity: d.urgency.level === 'critical' ? 3 : d.urgency.level === 'high' ? 2 : 1,
+      text: summary,
+      ...(s.image ? { photo: s.image.previewUrl } : {}),
+    })
+    .then((m) => {
+      addedId = m.id;
+      addedNote = m.state === 'sent' ? 'sentShared' : 'sentLocal';
+      render();
+    });
+}
+
+function renderAddToMap(d: Derived) {
+  const s = store.get();
+  const L = s.lang;
+  const added = addedId && myReports.list().some((r) => r.id === addedId);
+  return h(
+    'section',
+    { class: 'card add-map' },
+    h('h2', {}, at('addToMap', L)),
+    h('p', { class: 'small muted' }, at(s.fix ? 'addToMapHint' : 'addNeedsLocation', L)),
+    added
+      ? h(
+          'p',
+          { class: 'note ok', role: 'status' },
+          at(addedNote ?? 'addedToMap', L),
+          ' ',
+          h(
+            'button',
+            {
+              type: 'button',
+              class: 'btn-text',
+              onClick: () => {
+                setTab('area');
+                area.focusMine(addedNote ?? undefined);
+              },
+            },
+            at('viewMap', L),
+          ),
+        )
+      : s.fix
+        ? h(
+            'button',
+            {
+              type: 'button',
+              class: 'btn btn-secondary',
+              onClick: () => addToMap(d),
+              disabled: addedId === 'sending',
+            },
+            at('addToMap', L),
+          )
+        : null,
+  );
+}
+
+function tabs() {
+  const L = store.get().lang;
+  const cur = store.get().tab;
+  const tab = (id: 'area' | 'report', label: string) =>
+    h(
+      'button',
+      {
+        type: 'button',
+        role: 'tab',
+        id: `tab-${id}`,
+        class: 'tab',
+        'aria-selected': cur === id ? 'true' : 'false',
+        'aria-controls': 'main',
+        tabindex: cur === id ? 0 : -1,
+        onClick: () => setTab(id),
+        onKeydown: (e: Event) => {
+          const k = (e as KeyboardEvent).key;
+          if (k === 'ArrowLeft' || k === 'ArrowRight') {
+            const next = id === 'area' ? 'report' : 'area';
+            setTab(next);
+            requestAnimationFrame(() => document.getElementById(`tab-${next}`)?.focus());
+          }
+        },
+      },
+      label,
+    );
+  return h(
+    'nav',
+    { class: 'tabs', role: 'tablist', 'aria-label': at('tabsLabel', L) },
+    tab('area', at('tabArea', L)),
+    tab('report', at('tabReport', L)),
+  );
 }
 
 // ---------- rendering ----------
@@ -245,6 +392,17 @@ function header() {
           'button',
           {
             type: 'button',
+            class: 'lang menu-btn',
+            'aria-haspopup': 'dialog',
+            onClick: () => area.openMenu(),
+          },
+          h('span', { class: 'menu-icon', 'aria-hidden': 'true' }),
+          at('menu', L),
+        ),
+        h(
+          'button',
+          {
+            type: 'button',
             class: 'lang',
             lang: L === 'en' ? 'hi' : 'en',
             'aria-label': t('langToggleLabel', L),
@@ -276,8 +434,10 @@ function render() {
 
   if (!s.online) main.push(h('p', { class: 'note warn', role: 'status' }, t('offline', L)));
 
-  if (s.view === 'analysing') main.push(renderAnalysing(s));
-  if (s.view === 'input') {
+  const onArea = s.tab === 'area';
+  if (onArea) main.push(area.el);
+  if (!onArea && s.view === 'analysing') main.push(renderAnalysing(s));
+  if (!onArea && s.view === 'input') {
     main.push(
       renderInput(
         s,
@@ -298,7 +458,7 @@ function render() {
       ),
     );
   }
-  const d = s.view === 'result' ? derive(s) : null;
+  const d = !onArea && s.view === 'result' ? derive(s) : null;
   if (d) {
     main.push(
       h(
@@ -353,6 +513,7 @@ function render() {
       }),
     );
     if (s.fix) main.push(h('div', { 'data-slot': 'map', class: 'card map-card' }));
+    main.push(renderAddToMap(d));
     if (!s.checklist) main.push(renderUnderstood(s, d));
     main.push(renderConditions(s, d));
     main.push(
@@ -366,8 +527,12 @@ function render() {
 
   app.replaceChildren(
     h('a', { class: 'skip-link', href: '#main' }, t('skipToMain', L)),
-    header(),
-    h('main', { id: 'main', tabindex: -1 }, ...main),
+    h('div', { class: 'topbar' }, header(), tabs()),
+    h(
+      'main',
+      { id: 'main', tabindex: -1, role: 'tabpanel', 'aria-labelledby': `tab-${s.tab}` },
+      ...main,
+    ),
     h(
       'footer',
       { class: 'foot small muted' },
@@ -400,6 +565,7 @@ function render() {
       requestAnimationFrame(() => pinMap?.refresh());
     }
   }
+  if (onArea) area.show();
   restoreFocus(focus);
 }
 

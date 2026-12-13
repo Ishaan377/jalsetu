@@ -7,6 +7,7 @@ test.beforeEach(async ({ page }) => {
     r.fulfill({ status: 503, contentType: 'application/json', body: '{"error":"ai_busy"}' }),
   );
   await page.goto('/');
+  await page.getByRole('tab', { name: 'Report' }).click();
 });
 
 test('checklist: marking people trapped in a flood gives Critical with 112 first', async ({
