@@ -1,4 +1,4 @@
-import { mapsPointUrl, mapsSearchUrl } from './geo.js';
+import { MAX_ACCURACY_M, mapsPointUrl, mapsSearchUrl } from './geo.js';
 import { HAZARDS } from './hazards.js';
 import {
   ACCESS_LABEL,
@@ -62,10 +62,12 @@ const TRI_LABEL = {
   unknown: { en: 'not confirmed', hi: 'पुष्टि नहीं' },
 };
 
+/** Precise GPS pin if we have one; otherwise the described place; a rough fix only as a last resort. */
 function mapLink(r: IncidentRecord, fix: GeoFix | null): string | null {
-  if (fix) return mapsPointUrl(fix.lat, fix.lng);
+  if (fix && fix.accuracyM <= MAX_ACCURACY_M) return mapsPointUrl(fix.lat, fix.lng);
   const place = [placeText(r), r.location.landmark].filter(Boolean).join(', ');
-  return place ? mapsSearchUrl(place) : null;
+  if (place) return mapsSearchUrl(place);
+  return fix ? mapsPointUrl(fix.lat, fix.lng) : null;
 }
 
 function stamp(d: Date): string {

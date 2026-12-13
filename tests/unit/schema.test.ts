@@ -90,10 +90,6 @@ describe('parseRecord', () => {
     expect(parseRecord({ ...modelOutput(), hazards: ['alien_attack'] }).ok).toBe(false);
   });
 
-  test('rejects an over-long summary', () => {
-    expect(parseRecord({ ...modelOutput(), summary: 'x'.repeat(301) }).ok).toBe(false);
-  });
-
   test('sanitises free-text fields but keeps the original quote verbatim', () => {
     const raw = {
       ...modelOutput(),
@@ -114,6 +110,30 @@ describe('parseRecord', () => {
     expect(r.forwarded_claims[0]).toBe('WhatsApp says dial [removed]');
     expect(r.flags.water_rising.evidence).toBe('ring [removed]');
     expect(r.original_quote).toBe('my number 9876543210');
+  });
+});
+
+describe('over-long model output is trimmed, not rejected', () => {
+  test('long strings and arrays are cut to their limits', () => {
+    const raw = {
+      ...modelOutput(),
+      summary: 's'.repeat(400),
+      original_quote: 'q'.repeat(2600),
+      hazards: ['flood', 'waterlogging', 'electrical', 'fire'],
+      image_observations: Array.from({ length: 15 }, (_, i) => 'obs ' + i),
+    };
+    const r = parsed(
+      withFlag(raw, 'water_rising', {
+        value: 'yes',
+        source: 'reported',
+        evidence: 'e'.repeat(250),
+      }),
+    );
+    expect(r.summary.length).toBe(300);
+    expect(r.original_quote.length).toBe(2000);
+    expect(r.hazards).toHaveLength(3);
+    expect(r.image_observations).toHaveLength(10);
+    expect(r.flags.water_rising.evidence?.length).toBe(200);
   });
 });
 

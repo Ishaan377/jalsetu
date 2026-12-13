@@ -97,11 +97,59 @@ function normaliseFlag(f: Flag): Flag {
   return { value: f.value, source, evidence };
 }
 
+const LIMITS = {
+  summary: 300,
+  quote: 2000,
+  text: 200,
+  list: 10,
+  hazards: 3,
+  missing: 7,
+  vulnerable: 5,
+} as const;
+
+const cut = (v: unknown, n: number): unknown =>
+  typeof v === 'string' && v.length > n ? v.slice(0, n) : v;
+const cutList = (v: unknown, n: number, item?: number): unknown =>
+  Array.isArray(v) ? v.slice(0, n).map((x) => (item ? cut(x, item) : x)) : v;
+
+/** Trim over-long model output to the schema's limits so a usable answer is not thrown away. */
+function clampLengths(raw: unknown): unknown {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return raw;
+  const o = { ...(raw as Record<string, unknown>) };
+  o.summary = cut(o.summary, LIMITS.summary);
+  o.original_quote = cut(o.original_quote, LIMITS.quote);
+  o.time_text = cut(o.time_text, LIMITS.text);
+  o.hazards = cutList(o.hazards, LIMITS.hazards);
+  o.missing = cutList(o.missing, LIMITS.missing);
+  o.image_observations = cutList(o.image_observations, LIMITS.list, LIMITS.text);
+  o.forwarded_claims = cutList(o.forwarded_claims, LIMITS.list, LIMITS.text);
+  for (const key of ['location', 'people'] as const) {
+    if (typeof o[key] === 'object' && o[key] !== null) {
+      const inner = { ...(o[key] as Record<string, unknown>) };
+      for (const k of ['text', 'locality_or_block', 'landmark', 'count_text'])
+        if (k in inner) inner[k] = cut(inner[k], LIMITS.text);
+      if ('vulnerable' in inner) inner.vulnerable = cutList(inner.vulnerable, LIMITS.vulnerable);
+      o[key] = inner;
+    }
+  }
+  if (typeof o.flags === 'object' && o.flags !== null) {
+    o.flags = Object.fromEntries(
+      Object.entries(o.flags as Record<string, unknown>).map(([k, f]) => [
+        k,
+        typeof f === 'object' && f !== null
+          ? { ...(f as object), evidence: cut((f as { evidence?: unknown }).evidence, LIMITS.text) }
+          : f,
+      ]),
+    );
+  }
+  return o;
+}
+
 export type ParseResult = { ok: true; record: IncidentRecord } | { ok: false; error: string };
 
 /** Validate untrusted model output, then normalise and sanitise it. */
 export function parseRecord(raw: unknown): ParseResult {
-  const result = ModelRecordSchema.safeParse(raw);
+  const result = ModelRecordSchema.safeParse(clampLengths(raw));
   if (!result.success)
     return { ok: false, error: result.error.issues[0]?.message ?? 'invalid record' };
   const m = result.data;

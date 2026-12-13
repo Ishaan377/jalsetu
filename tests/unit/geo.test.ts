@@ -49,3 +49,10 @@ describe('Google Maps links', () => {
     expect(mapsSearchUrl('पटना '.repeat(400)).length).toBeLessThanOrEqual(2048);
   });
 });
+
+describe('mapsSearchUrl with emoji', () => {
+  test('never splits a surrogate pair when trimming long text', () => {
+    expect(() => mapsSearchUrl('🌊'.repeat(700))).not.toThrow();
+    expect(mapsSearchUrl('🌊'.repeat(700)).length).toBeLessThanOrEqual(2048);
+  });
+});

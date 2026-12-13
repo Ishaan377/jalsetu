@@ -63,7 +63,11 @@ export function mapsSearchUrl(text: string): string {
   let place = text.trim().replace(/\s+/g, ' ');
   let url = MAPS_SEARCH + encodeURIComponent(place + suffix);
   while (url.length > 2048 && place.length > 0) {
-    place = place.slice(0, Math.floor(place.length * 0.9)).trim();
+    const chars = Array.from(place); // never split an emoji's surrogate pair
+    place = chars
+      .slice(0, Math.floor(chars.length * 0.9))
+      .join('')
+      .trim();
     url = MAPS_SEARCH + encodeURIComponent(place + suffix);
   }
   return url;

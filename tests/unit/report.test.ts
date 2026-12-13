@@ -107,3 +107,15 @@ describe('short report with long content', () => {
     expect(short.startsWith('[JalSetu] CRITICAL')).toBe(true);
   });
 });
+
+describe('map link with an imprecise GPS fix', () => {
+  test('uses the described place, not a 5 km GPS point', () => {
+    const { full } = buildReport(
+      r,
+      assessUrgency(r),
+      ctx({ lat: 25.6, lng: 85.1, accuracyM: 5000 }),
+    );
+    expect(full).not.toContain('query=25.600000');
+    expect(full).toContain('Patna%2C%20Bihar');
+  });
+});
