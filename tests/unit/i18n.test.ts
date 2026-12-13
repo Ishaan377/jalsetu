@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { STRINGS, t } from '../../src/core/i18n';
+import { STRINGS, t } from '../../src/core/i18n.js';
 
 describe('i18n', () => {
   test('English and Hindi have exactly the same keys, none empty', () => {

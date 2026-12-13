@@ -1,4 +1,4 @@
-import type { GeoFix } from '../core/types';
+import type { GeoFix } from '../core/types.js';
 
 const PATNA = { lat: 25.5941, lng: 85.1376 };
 

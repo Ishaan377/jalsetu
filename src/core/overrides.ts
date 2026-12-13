@@ -1,4 +1,4 @@
-import type { Answers, FlagName, IncidentRecord, MissingKey, Tri } from './types';
+import type { Answers, FlagName, IncidentRecord, MissingKey, Tri } from './types.js';
 
 /**
  * Apply the person's own answers (and an on-device district check) to a record.

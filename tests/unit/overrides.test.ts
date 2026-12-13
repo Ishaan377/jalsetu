@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'vitest';
-import { applyOverrides } from '../../src/core/overrides';
-import { assessUrgency } from '../../src/core/urgency';
-import { make } from './helpers';
-import type { Answers } from '../../src/core/types';
+import { applyOverrides } from '../../src/core/overrides.js';
+import { assessUrgency } from '../../src/core/urgency.js';
+import { make } from './helpers.js';
+import type { Answers } from '../../src/core/types.js';
 
 describe('applyOverrides', () => {
   test('sets answered flags as confirmed', () => {

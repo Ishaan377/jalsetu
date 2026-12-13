@@ -3,20 +3,34 @@
  * Usage: node --env-file=.env.local --import tsx scripts/record-demos.ts
  */
 import { readFileSync, writeFileSync } from 'node:fs';
-import { parseRecord } from '../src/core/schema';
-import { geminiExtract } from '../src/server/gemini';
-import type { AnalyzeRequest } from '../src/core/request';
-import type { Bi } from '../src/core/types';
+import { parseRecord } from '../src/core/schema.js';
+import { geminiExtract } from '../src/server/gemini.js';
+import type { AnalyzeRequest } from '../src/core/request.js';
+import type { Bi } from '../src/core/types.js';
 
-const env = { apiKey: process.env.GEMINI_API_KEY ?? '', model: process.env.GEMINI_MODEL ?? 'gemini-3.5-flash-lite', fallbackModel: process.env.GEMINI_FALLBACK_MODEL };
+const env = {
+  apiKey: process.env.GEMINI_API_KEY ?? '',
+  model: process.env.GEMINI_MODEL ?? 'gemini-3.5-flash-lite',
+  fallbackModel: process.env.GEMINI_FALLBACK_MODEL,
+};
 
-interface DemoInput { id: string; label: Bi; req: AnalyzeRequest; imageUrl?: string; audioNote?: Bi }
+interface DemoInput {
+  id: string;
+  label: Bi;
+  req: AnalyzeRequest;
+  imageUrl?: string;
+  audioNote?: Bi;
+}
 
 const demos: DemoInput[] = [
   {
     id: 'school-flood',
     label: { en: 'Children stuck near school', hi: 'स्कूल के पास फंसे बच्चे' },
-    req: { text: 'Children are stuck near the school, roads are blocked and water levels are rising.', lang: 'en', reporterMode: 'on_site' },
+    req: {
+      text: 'Children are stuck near the school, roads are blocked and water levels are rising.',
+      lang: 'en',
+      reporterMode: 'on_site',
+    },
   },
   {
     id: 'diara-relay',
@@ -31,7 +45,11 @@ const demos: DemoInput[] = [
   {
     id: 'road-accident',
     label: { en: 'Hinglish: road accident', hi: 'हिंग्लिश: सड़क दुर्घटना' },
-    req: { text: 'Bailey Road pe Raja Bazar ke paas bike aur auto ka accident hua hai, ek aadmi road pe gira hua hai, pata nahi hosh mein hai ya nahi. Traffic jam hai.', lang: 'en', reporterMode: 'on_site' },
+    req: {
+      text: 'Bailey Road pe Raja Bazar ke paas bike aur auto ka accident hua hai, ek aadmi road pe gira hua hai, pata nahi hosh mein hai ya nahi. Traffic jam hai.',
+      lang: 'en',
+      reporterMode: 'on_site',
+    },
   },
   {
     id: 'forwarded',
@@ -41,7 +59,10 @@ const demos: DemoInput[] = [
       text: 'Got this in our mohalla group, is it real? What should we do?',
       lang: 'en',
       reporterMode: 'on_site',
-      image: { mime: 'image/jpeg', base64: readFileSync('public/demo/forwarded-chat.jpg').toString('base64') },
+      image: {
+        mime: 'image/jpeg',
+        base64: readFileSync('public/demo/forwarded-chat.jpg').toString('base64'),
+      },
     },
   },
 ];
@@ -53,7 +74,13 @@ for (const d of demos) {
     try {
       raw = await geminiExtract(d.req, env);
     } catch (e) {
-      console.log(d.id, 'attempt', attempt, 'failed', (e as { status?: number }).status ?? (e as Error).name);
+      console.log(
+        d.id,
+        'attempt',
+        attempt,
+        'failed',
+        (e as { status?: number }).status ?? (e as Error).name,
+      );
     }
   }
   const parsed = parseRecord(JSON.parse(raw || 'null'));
@@ -62,7 +89,18 @@ for (const d of demos) {
   void _image;
   writeFileSync(
     `src/data/demo/${d.id}.json`,
-    JSON.stringify({ id: d.id, label: d.label, input: { ...input, imageUrl: d.imageUrl, audioNote: d.audioNote }, record: parsed.record, recordedOn, model: env.model }, null, 2) + '\n',
+    JSON.stringify(
+      {
+        id: d.id,
+        label: d.label,
+        input: { ...input, imageUrl: d.imageUrl, audioNote: d.audioNote },
+        record: parsed.record,
+        recordedOn,
+        model: env.model,
+      },
+      null,
+      2,
+    ) + '\n',
   );
   console.log(d.id, 'saved', parsed.record.hazards.join(','));
 }

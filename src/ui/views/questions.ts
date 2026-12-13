@@ -1,7 +1,7 @@
-import { HAZARDS } from '../../core/hazards';
-import { t } from '../../core/i18n';
-import { FLAG_LABEL, VULNERABLE_LABEL } from '../../core/labels';
-import { HAZARD_TYPES, VULNERABLE } from '../../core/types';
+import { HAZARDS } from '../../core/hazards.js';
+import { t } from '../../core/i18n.js';
+import { FLAG_LABEL, VULNERABLE_LABEL } from '../../core/labels.js';
+import { HAZARD_TYPES, VULNERABLE } from '../../core/types.js';
 import type {
   Access,
   Answers,
@@ -10,11 +10,11 @@ import type {
   Question,
   Tri,
   Vulnerable,
-} from '../../core/types';
-import { h } from '../dom';
-import { icon } from '../icons';
-import type { AppState } from '../state';
-import { section } from './common';
+} from '../../core/types.js';
+import { h } from '../dom.js';
+import { icon } from '../icons.js';
+import type { AppState } from '../state.js';
+import { section } from './common.js';
 
 export interface QuestionActions {
   answer(patch: Answers): void;

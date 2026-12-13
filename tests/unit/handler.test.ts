@@ -1,7 +1,7 @@
 import { describe, expect, test, vi } from 'vitest';
-import { handleAnalyze } from '../../src/server/handler';
-import { createRateLimiter } from '../../src/server/rateLimit';
-import { modelOutput } from './fixtures';
+import { handleAnalyze } from '../../src/server/handler.js';
+import { createRateLimiter } from '../../src/server/rateLimit.js';
+import { modelOutput } from './fixtures.js';
 
 const okExtract = async () => JSON.stringify(modelOutput());
 const deps = (extract: (r: unknown) => Promise<string> = okExtract, limit = 100) => ({

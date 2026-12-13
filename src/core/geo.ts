@@ -1,5 +1,5 @@
 import boundary from '../data/patna-boundary.json';
-import type { GeoFix, Tri } from './types';
+import type { GeoFix, Tri } from './types.js';
 
 const RING = boundary.ring as [number, number][];
 /** Fixes less precise than this are not used to decide the district. */

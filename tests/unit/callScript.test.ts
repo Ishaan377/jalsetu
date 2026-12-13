@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
-import { buildCallScript } from '../../src/core/callScript';
-import { assessUrgency } from '../../src/core/urgency';
-import { make } from './helpers';
+import { buildCallScript } from '../../src/core/callScript.js';
+import { assessUrgency } from '../../src/core/urgency.js';
+import { make } from './helpers.js';
 
 const full = make({
   hazards: ['flood'],

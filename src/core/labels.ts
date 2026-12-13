@@ -1,4 +1,4 @@
-import type { Access, Bi, FlagName, Level, MissingKey, Source, Vulnerable } from './types';
+import type { Access, Bi, FlagName, Level, MissingKey, Source, Vulnerable } from './types.js';
 
 export const LEVEL_LABEL: Record<Level, Bi> = {
   critical: { en: 'CRITICAL', hi: 'अति गंभीर' },

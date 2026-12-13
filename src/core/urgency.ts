@@ -1,6 +1,6 @@
-import { HAZARDS } from './hazards';
-import { FLAG_NAMES } from './types';
-import type { Bi, FlagName, IncidentRecord, Level, Reason, UrgencyResult } from './types';
+import { HAZARDS } from './hazards.js';
+import { FLAG_NAMES } from './types.js';
+import type { Bi, FlagName, IncidentRecord, Level, Reason, UrgencyResult } from './types.js';
 
 const RANK: Record<Level, number> = { needs_info: 0, low: 1, moderate: 2, high: 3, critical: 4 };
 

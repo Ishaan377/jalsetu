@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { SYSTEM_INSTRUCTION, buildParts } from '../../src/server/gemini';
+import { SYSTEM_INSTRUCTION, buildParts } from '../../src/server/gemini.js';
 
 describe('buildParts', () => {
   test('wraps the report as data and adds media inline', () => {

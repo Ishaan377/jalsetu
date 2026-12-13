@@ -1,5 +1,5 @@
-import { emptyRecord } from '../../src/core/schema';
-import type { FlagName, IncidentRecord, Source, Tri } from '../../src/core/types';
+import { emptyRecord } from '../../src/core/schema.js';
+import type { FlagName, IncidentRecord, Source, Tri } from '../../src/core/types.js';
 
 export type FlagPatch = Partial<Record<FlagName, Tri | [Tri, Source]>>;
 

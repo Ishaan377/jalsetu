@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { rainCategory, rainUrl, summariseRain } from '../../src/core/conditions';
+import { rainCategory, rainUrl, summariseRain } from '../../src/core/conditions.js';
 
 function forecast(startHour: string, values: number[]) {
   const base = Date.parse(`${startHour}:00+05:30`);

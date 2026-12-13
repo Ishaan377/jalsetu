@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { districtFromFix, isInPatna, mapsPointUrl, mapsSearchUrl } from '../../src/core/geo';
+import { districtFromFix, isInPatna, mapsPointUrl, mapsSearchUrl } from '../../src/core/geo.js';
 
 describe('isInPatna', () => {
   test('points inside Patna district', () => {

@@ -1,5 +1,5 @@
-import { mapsPointUrl, mapsSearchUrl } from './geo';
-import { HAZARDS } from './hazards';
+import { mapsPointUrl, mapsSearchUrl } from './geo.js';
+import { HAZARDS } from './hazards.js';
 import {
   ACCESS_LABEL,
   DISCLAIMER,
@@ -7,8 +7,8 @@ import {
   SOURCE_LABEL,
   VULNERABLE_LABEL,
   listJoin,
-} from './labels';
-import { placeText } from './place';
+} from './labels.js';
+import { placeText } from './place.js';
 import type {
   DirectoryEntry,
   GeoFix,
@@ -16,7 +16,7 @@ import type {
   Lang,
   Question,
   UrgencyResult,
-} from './types';
+} from './types.js';
 
 export interface ReportContext {
   lang: Lang;

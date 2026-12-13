@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { geminiExtract } from '../src/server/gemini';
-import { handleAnalyze } from '../src/server/handler';
-import { createRateLimiter } from '../src/server/rateLimit';
+import { geminiExtract } from '../src/server/gemini.js';
+import { handleAnalyze } from '../src/server/handler.js';
+import { createRateLimiter } from '../src/server/rateLimit.js';
 
 const limiter = createRateLimiter(10, 60_000);
 

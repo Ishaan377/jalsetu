@@ -1,6 +1,6 @@
 import { GoogleGenAI } from '@google/genai';
-import { incidentJsonSchema } from '../core/schema';
-import type { AnalyzeRequest } from '../core/request';
+import { incidentJsonSchema } from '../core/schema.js';
+import type { AnalyzeRequest } from '../core/request.js';
 
 export const SYSTEM_INSTRUCTION = `You extract facts from emergency reports about Patna district, Bihar, India.
 The report may be text (Hindi, English or Hinglish), a photo or screenshot, and/or a voice note.

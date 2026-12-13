@@ -1,5 +1,5 @@
-import { HAZARDS } from './hazards';
-import type { FlagName, IncidentRecord, Question, QuestionId } from './types';
+import { HAZARDS } from './hazards.js';
+import type { FlagName, IncidentRecord, Question, QuestionId } from './types.js';
 
 const DANGER_FLAGS: FlagName[] = [
   'people_trapped',

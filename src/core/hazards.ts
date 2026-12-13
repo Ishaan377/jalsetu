@@ -1,4 +1,4 @@
-import type { Bi, FlagName, HazardType, QuestionId } from './types';
+import type { Bi, FlagName, HazardType, QuestionId } from './types.js';
 
 export interface HazardConfig {
   label: Bi;

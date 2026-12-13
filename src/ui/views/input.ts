@@ -1,10 +1,10 @@
-import { t } from '../../core/i18n';
-import { LIMITS } from '../../core/request';
-import { districtFromFix } from '../../core/geo';
-import { h } from '../dom';
-import { icon } from '../icons';
-import type { AppState } from '../state';
-import { AI_FAILURES, ERROR_KEY } from './common';
+import { t } from '../../core/i18n.js';
+import { LIMITS } from '../../core/request.js';
+import { districtFromFix } from '../../core/geo.js';
+import { h } from '../dom.js';
+import { icon } from '../icons.js';
+import type { AppState } from '../state.js';
+import { AI_FAILURES, ERROR_KEY } from './common.js';
 
 export interface InputActions {
   onText(text: string): void;

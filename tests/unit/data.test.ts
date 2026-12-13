@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'vitest';
-import { DIRECTORY, STEPS } from '../../src/core/data';
-import { HAZARDS } from '../../src/core/hazards';
-import { HAZARD_TYPES } from '../../src/core/types';
-import type { QuestionId } from '../../src/core/types';
+import { DIRECTORY, STEPS } from '../../src/core/data.js';
+import { HAZARDS } from '../../src/core/hazards.js';
+import { HAZARD_TYPES } from '../../src/core/types.js';
+import type { QuestionId } from '../../src/core/types.js';
 
 const QUESTION_IDS: QuestionId[] = [
   'immediate_danger',

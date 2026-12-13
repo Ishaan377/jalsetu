@@ -1,4 +1,4 @@
-import { parseRecord } from '../core/schema';
+import { parseRecord } from '../core/schema.js';
 import {
   AUDIO_MIMES,
   AnalyzeRequestSchema,
@@ -6,10 +6,10 @@ import {
   LIMITS,
   base64Bytes,
   baseMime,
-} from '../core/request';
-import type { AnalyzeRequest, ErrorCode } from '../core/request';
-import type { IncidentRecord } from '../core/types';
-import type { RateLimiter } from './rateLimit';
+} from '../core/request.js';
+import type { AnalyzeRequest, ErrorCode } from '../core/request.js';
+import type { IncidentRecord } from '../core/types.js';
+import type { RateLimiter } from './rateLimit.js';
 
 export interface AnalyzeHttpRequest {
   method: string;

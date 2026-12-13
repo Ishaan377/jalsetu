@@ -3,10 +3,10 @@
  * Usage: node --env-file=.env.local --import tsx scripts/live-check.ts [model ...]
  */
 import { GoogleGenAI } from '@google/genai';
-import { parseRecord } from '../src/core/schema';
-import { assessUrgency } from '../src/core/urgency';
-import { geminiExtract } from '../src/server/gemini';
-import type { AnalyzeRequest } from '../src/core/request';
+import { parseRecord } from '../src/core/schema.js';
+import { assessUrgency } from '../src/core/urgency.js';
+import { geminiExtract } from '../src/server/gemini.js';
+import type { AnalyzeRequest } from '../src/core/request.js';
 
 const apiKey = process.env.GEMINI_API_KEY;
 if (!apiKey) throw new Error('GEMINI_API_KEY missing (create .env.local)');

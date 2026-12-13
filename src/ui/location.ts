@@ -1,4 +1,4 @@
-import type { GeoFix } from '../core/types';
+import type { GeoFix } from '../core/types.js';
 
 /** One high-accuracy GPS fix, or null if denied, unavailable or too slow. */
 export function getFix(): Promise<GeoFix | null> {

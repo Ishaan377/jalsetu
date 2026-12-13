@@ -1,7 +1,7 @@
-import { HAZARDS } from './hazards';
-import { ACCESS_LABEL, VULNERABLE_LABEL, listJoin } from './labels';
-import { placeText } from './place';
-import type { IncidentRecord, Lang, UrgencyResult } from './types';
+import { HAZARDS } from './hazards.js';
+import { ACCESS_LABEL, VULNERABLE_LABEL, listJoin } from './labels.js';
+import { placeText } from './place.js';
+import type { IncidentRecord, Lang, UrgencyResult } from './types.js';
 
 /**
  * What to say when calling for help, built only from known facts: unknowns are left out,

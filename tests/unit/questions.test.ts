@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { selectQuestions } from '../../src/core/questions';
-import { allNo, make } from './helpers';
+import { selectQuestions } from '../../src/core/questions.js';
+import { allNo, make } from './helpers.js';
 
 const ids = (qs: { id: string }[]) => qs.map((q) => q.id);
 

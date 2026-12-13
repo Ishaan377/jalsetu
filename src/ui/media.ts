@@ -1,4 +1,4 @@
-import { LIMITS } from '../core/request';
+import { LIMITS } from '../core/request.js';
 
 function blobToBase64(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {

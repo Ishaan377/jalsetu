@@ -1,4 +1,4 @@
-import type { IncidentRecord } from './types';
+import type { IncidentRecord } from './types.js';
 
 /** Human-readable place from the record, or null if nothing is known. */
 export function placeText(r: IncidentRecord): string | null {

@@ -1,28 +1,33 @@
 import './styles.css';
-import { rainUrl, summariseRain } from './core/conditions';
-import { t } from './core/i18n';
-import { emptyRecord } from './core/schema';
-import { selectQuestions } from './core/questions';
-import { applyOverrides } from './core/overrides';
-import { districtFromFix } from './core/geo';
-import { baseMime } from './core/request';
-import type { AnalyzeRequest, AudioMime } from './core/request';
-import type { GeoFix } from './core/types';
-import { analyze } from './client/api';
-import { DEMOS } from './ui/demo';
-import { captureFocus, h, restoreFocus } from './ui/dom';
-import { icon } from './ui/icons';
-import { getFix } from './ui/location';
-import { compressImage, startVoice, voiceSupported } from './ui/media';
-import type { VoiceHandle } from './ui/media';
-import type { PinMap } from './ui/map';
-import { canSpeak, onVoicesReady, speak, stopSpeaking } from './ui/speak';
-import { createStore, derive, initialState } from './ui/state';
-import { renderAnalysing, renderInput } from './ui/views/input';
-import { renderContacts } from './ui/views/contacts';
-import { renderQuestions } from './ui/views/questions';
-import { renderReport } from './ui/views/report';
-import { renderConditions, renderSteps, renderUnderstood, renderUrgency } from './ui/views/result';
+import { rainUrl, summariseRain } from './core/conditions.js';
+import { t } from './core/i18n.js';
+import { emptyRecord } from './core/schema.js';
+import { selectQuestions } from './core/questions.js';
+import { applyOverrides } from './core/overrides.js';
+import { districtFromFix } from './core/geo.js';
+import { baseMime } from './core/request.js';
+import type { AnalyzeRequest, AudioMime } from './core/request.js';
+import type { GeoFix } from './core/types.js';
+import { analyze } from './client/api.js';
+import { DEMOS } from './ui/demo.js';
+import { captureFocus, h, restoreFocus } from './ui/dom.js';
+import { icon } from './ui/icons.js';
+import { getFix } from './ui/location.js';
+import { compressImage, startVoice, voiceSupported } from './ui/media.js';
+import type { VoiceHandle } from './ui/media.js';
+import type { PinMap } from './ui/map.js';
+import { canSpeak, onVoicesReady, speak, stopSpeaking } from './ui/speak.js';
+import { createStore, derive, initialState } from './ui/state.js';
+import { renderAnalysing, renderInput } from './ui/views/input.js';
+import { renderContacts } from './ui/views/contacts.js';
+import { renderQuestions } from './ui/views/questions.js';
+import { renderReport } from './ui/views/report.js';
+import {
+  renderConditions,
+  renderSteps,
+  renderUnderstood,
+  renderUrgency,
+} from './ui/views/result.js';
 
 const store = createStore(initialState());
 const app = document.getElementById('app')!;
@@ -372,7 +377,7 @@ function render() {
   if (slot && s.fix) {
     slot.replaceWith(mapHost);
     if (!pinMap) {
-      void import('./ui/map').then(({ openMap }) =>
+      void import('./ui/map.js').then(({ openMap }) =>
         openMap(mapHost, s.fix, (fix) => setFix(fix), t('adjustPin', L)).then((m) => (pinMap = m)),
       );
     } else {

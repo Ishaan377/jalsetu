@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
-import { selectSteps } from '../../src/core/actions';
-import { HAZARD_TYPES } from '../../src/core/types';
-import { allNo, make } from './helpers';
+import { selectSteps } from '../../src/core/actions.js';
+import { HAZARD_TYPES } from '../../src/core/types.js';
+import { allNo, make } from './helpers.js';
 
 const ids = (r: Parameters<typeof selectSteps>[0], mode: 'on_site' | 'remote' = 'on_site') =>
   selectSteps(r, mode).map((s) => s.id);

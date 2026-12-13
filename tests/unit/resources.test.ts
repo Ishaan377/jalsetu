@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
-import { DIRECTORY } from '../../src/core/data';
-import { matchResources } from '../../src/core/resources';
-import { make } from './helpers';
+import { DIRECTORY } from '../../src/core/data.js';
+import { matchResources } from '../../src/core/resources.js';
+import { make } from './helpers.js';
 
 const loc = (d: 'yes' | 'no' | 'unknown') => ({
   text: null,

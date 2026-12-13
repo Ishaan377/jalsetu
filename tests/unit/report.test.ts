@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'vitest';
-import { matchResources } from '../../src/core/resources';
-import { buildReport } from '../../src/core/report';
-import { assessUrgency } from '../../src/core/urgency';
-import { make } from './helpers';
+import { matchResources } from '../../src/core/resources.js';
+import { buildReport } from '../../src/core/report.js';
+import { assessUrgency } from '../../src/core/urgency.js';
+import { make } from './helpers.js';
 
 const now = new Date('2026-12-13T10:30:00+05:30');
 const r = make({

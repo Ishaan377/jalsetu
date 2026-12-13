@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
-import { parseRecord } from '../../src/core/schema';
-import { assessUrgency } from '../../src/core/urgency';
-import { DEMOS } from '../../src/ui/demo';
+import { parseRecord } from '../../src/core/schema.js';
+import { assessUrgency } from '../../src/core/urgency.js';
+import { DEMOS } from '../../src/ui/demo.js';
 
 describe('recorded demos', () => {
   test('every demo record passes the same validation as live output', () => {

@@ -8,8 +8,8 @@ import {
   MODEL_SOURCES,
   TRI,
   VULNERABLE,
-} from './types';
-import type { Flag, FlagName, IncidentRecord, Lang } from './types';
+} from './types.js';
+import type { Flag, FlagName, IncidentRecord, Lang } from './types.js';
 
 const shortText = z.string().max(200);
 const nullableText = shortText.nullable();

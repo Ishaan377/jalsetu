@@ -1,14 +1,21 @@
-import { selectSteps } from '../core/actions';
-import { buildCallScript } from '../core/callScript';
-import { districtFromFix } from '../core/geo';
-import { applyOverrides } from '../core/overrides';
-import { selectQuestions } from '../core/questions';
-import { buildReport } from '../core/report';
-import { matchResources } from '../core/resources';
-import { assessUrgency } from '../core/urgency';
-import type { ErrorCode } from '../core/request';
-import type { RainCategory } from '../core/conditions';
-import type { Answers, GeoFix, IncidentRecord, Lang, Question, ReporterMode } from '../core/types';
+import { selectSteps } from '../core/actions.js';
+import { buildCallScript } from '../core/callScript.js';
+import { districtFromFix } from '../core/geo.js';
+import { applyOverrides } from '../core/overrides.js';
+import { selectQuestions } from '../core/questions.js';
+import { buildReport } from '../core/report.js';
+import { matchResources } from '../core/resources.js';
+import { assessUrgency } from '../core/urgency.js';
+import type { ErrorCode } from '../core/request.js';
+import type { RainCategory } from '../core/conditions.js';
+import type {
+  Answers,
+  GeoFix,
+  IncidentRecord,
+  Lang,
+  Question,
+  ReporterMode,
+} from '../core/types.js';
 
 export interface Media {
   mime: string;

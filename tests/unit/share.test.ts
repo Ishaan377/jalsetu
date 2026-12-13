@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { smsUrl, telHref, whatsappUrl } from '../../src/ui/share';
+import { smsUrl, telHref, whatsappUrl } from '../../src/ui/share.js';
 
 describe('share links', () => {
   test('WhatsApp link encodes the full text', () => {

@@ -1,9 +1,9 @@
-import { t } from '../../core/i18n';
-import { h } from '../dom';
-import { icon } from '../icons';
-import { telHref } from '../share';
-import type { AppState, Derived } from '../state';
-import { dmy, section } from './common';
+import { t } from '../../core/i18n.js';
+import { h } from '../dom.js';
+import { icon } from '../icons.js';
+import { telHref } from '../share.js';
+import type { AppState, Derived } from '../state.js';
+import { dmy, section } from './common.js';
 
 export function renderContacts(
   s: AppState,

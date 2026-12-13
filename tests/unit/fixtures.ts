@@ -1,5 +1,5 @@
-import type { FlagName } from '../../src/core/types';
-import { FLAG_NAMES } from '../../src/core/types';
+import type { FlagName } from '../../src/core/types.js';
+import { FLAG_NAMES } from '../../src/core/types.js';
 
 const unknownFlag = { value: 'unknown', source: null, evidence: null } as const;
 

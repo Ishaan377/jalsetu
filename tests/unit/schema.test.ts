@@ -1,6 +1,11 @@
 import { describe, expect, test } from 'vitest';
-import { emptyRecord, incidentJsonSchema, parseRecord, sanitiseText } from '../../src/core/schema';
-import { modelOutput, withFlag } from './fixtures';
+import {
+  emptyRecord,
+  incidentJsonSchema,
+  parseRecord,
+  sanitiseText,
+} from '../../src/core/schema.js';
+import { modelOutput, withFlag } from './fixtures.js';
 
 function parsed(raw: unknown) {
   const r = parseRecord(raw);

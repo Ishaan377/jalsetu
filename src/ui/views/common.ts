@@ -1,8 +1,8 @@
-import { t } from '../../core/i18n';
-import type { StringKey } from '../../core/i18n';
-import type { Lang } from '../../core/types';
-import { h } from '../dom';
-import type { AppState } from '../state';
+import { t } from '../../core/i18n.js';
+import type { StringKey } from '../../core/i18n.js';
+import type { Lang } from '../../core/types.js';
+import { h } from '../dom.js';
+import type { AppState } from '../state.js';
 
 export const ERROR_KEY: Record<NonNullable<AppState['error']>, StringKey> = {
   bad_request: 'errBadRequest',

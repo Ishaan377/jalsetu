@@ -1,4 +1,4 @@
-import type { Lang } from './types';
+import type { Lang } from './types.js';
 
 const en = {
   appName: 'JalSetu',

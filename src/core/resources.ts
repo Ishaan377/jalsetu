@@ -1,6 +1,6 @@
-import { DIRECTORY } from './data';
-import { HAZARDS } from './hazards';
-import type { DirectoryEntry, FlagName, IncidentRecord } from './types';
+import { DIRECTORY } from './data.js';
+import { HAZARDS } from './hazards.js';
+import type { DirectoryEntry, FlagName, IncidentRecord } from './types.js';
 
 export type ResourceNote = 'none' | 'confirm_location' | 'outside_area';
 

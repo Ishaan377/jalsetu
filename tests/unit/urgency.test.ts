@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
-import { assessUrgency, peoplePresent } from '../../src/core/urgency';
-import { allNo, make } from './helpers';
-import type { Level } from '../../src/core/types';
+import { assessUrgency, peoplePresent } from '../../src/core/urgency.js';
+import { allNo, make } from './helpers.js';
+import type { Level } from '../../src/core/types.js';
 
 const people = { count_text: null, vulnerable: [], source: null };
 const kids = { count_text: null, vulnerable: ['children' as const], source: 'reported' as const };
@@ -151,7 +151,11 @@ describe('assessUrgency reasons and modifiers', () => {
 
   test('forwarded-only also when a lower level rests only on forwarded claims (rumours)', () => {
     const u = assessUrgency(
-      make({ hazards: ['flood'], forwarded_claims: ['The embankment has broken'], flags: { water_rising: ['yes', 'forwarded'] } }),
+      make({
+        hazards: ['flood'],
+        forwarded_claims: ['The embankment has broken'],
+        flags: { water_rising: ['yes', 'forwarded'] },
+      }),
     );
     expect(u.level).toBe('moderate');
     expect(u.forwardedOnly).toBe(true);

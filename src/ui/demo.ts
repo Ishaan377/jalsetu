@@ -2,7 +2,7 @@ import diara from '../data/demo/diara-relay.json';
 import forwarded from '../data/demo/forwarded.json';
 import road from '../data/demo/road-accident.json';
 import school from '../data/demo/school-flood.json';
-import type { Bi, IncidentRecord, Lang, ReporterMode } from '../core/types';
+import type { Bi, IncidentRecord, Lang, ReporterMode } from '../core/types.js';
 
 export interface Demo {
   id: string;

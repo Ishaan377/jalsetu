@@ -1,5 +1,5 @@
-import { STEPS } from './data';
-import type { IncidentRecord, ReporterMode, Step } from './types';
+import { STEPS } from './data.js';
+import type { IncidentRecord, ReporterMode, Step } from './types.js';
 
 const BASICS = ['call_112', 'stay_calm'];
 

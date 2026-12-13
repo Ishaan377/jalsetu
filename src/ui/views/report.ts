@@ -1,9 +1,9 @@
-import { t } from '../../core/i18n';
-import { h } from '../dom';
-import { icon } from '../icons';
-import { smsUrl, whatsappUrl } from '../share';
-import type { AppState, Derived } from '../state';
-import { section } from './common';
+import { t } from '../../core/i18n.js';
+import { h } from '../dom.js';
+import { icon } from '../icons.js';
+import { smsUrl, whatsappUrl } from '../share.js';
+import type { AppState, Derived } from '../state.js';
+import { section } from './common.js';
 
 export interface ReportActions {
   setCallback(v: string): void;

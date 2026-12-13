@@ -1,6 +1,6 @@
-import { HAZARDS } from '../../core/hazards';
-import { t } from '../../core/i18n';
-import type { StringKey } from '../../core/i18n';
+import { HAZARDS } from '../../core/hazards.js';
+import { t } from '../../core/i18n.js';
+import type { StringKey } from '../../core/i18n.js';
 import {
   DISCLAIMER,
   FLAG_LABEL,
@@ -8,14 +8,14 @@ import {
   MISSING_LABEL,
   SOURCE_LABEL,
   VULNERABLE_LABEL,
-} from '../../core/labels';
-import { FLAG_NAMES } from '../../core/types';
-import type { Source, Step } from '../../core/types';
-import type { RainCategory } from '../../core/conditions';
-import { h } from '../dom';
-import { icon } from '../icons';
-import type { AppState, Derived } from '../state';
-import { section, sourceLink } from './common';
+} from '../../core/labels.js';
+import { FLAG_NAMES } from '../../core/types.js';
+import type { Source, Step } from '../../core/types.js';
+import type { RainCategory } from '../../core/conditions.js';
+import { h } from '../dom.js';
+import { icon } from '../icons.js';
+import type { AppState, Derived } from '../state.js';
+import { section, sourceLink } from './common.js';
 
 const SRC_KEY: Record<Source, StringKey> = {
   reported: 'srcReported',

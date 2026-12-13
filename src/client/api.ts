@@ -1,6 +1,6 @@
-import type { AnalyzeRequest, ErrorCode } from '../core/request';
-import { parseRecord } from '../core/schema';
-import type { IncidentRecord } from '../core/types';
+import type { AnalyzeRequest, ErrorCode } from '../core/request.js';
+import { parseRecord } from '../core/schema.js';
+import type { IncidentRecord } from '../core/types.js';
 
 export type AnalyzeResult =
   { ok: true; record: IncidentRecord } | { ok: false; error: ErrorCode | 'network' };

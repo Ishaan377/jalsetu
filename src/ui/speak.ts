@@ -1,4 +1,4 @@
-import type { Lang } from '../core/types';
+import type { Lang } from '../core/types.js';
 
 const LOCALE: Record<Lang, string> = { en: 'en-IN', hi: 'hi-IN' };
 
