@@ -40,9 +40,10 @@ export function buildParts(r: AnalyzeRequest) {
   return parts;
 }
 
+/** Unavailable or overloaded: worth one try on the fallback model. */
 const isModelUnavailable = (err: unknown): boolean => {
   const status = (err as { status?: number }).status;
-  return status === 404 || (status === 400 && /model/i.test(String((err as Error).message)));
+  return status === 404 || status === 503 || (status === 400 && /model/i.test(String((err as Error).message)));
 };
 
 /** One Gemini call with a JSON schema; retries once on the fallback model if the model is unavailable. */

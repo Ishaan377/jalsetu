@@ -10,3 +10,6 @@ coverage/
 .superpowers/
 *.log
 .claude/
+.impeccable/config.local.json
+gemini key.txt
+*key*.txt
