@@ -104,7 +104,7 @@ export function renderUrgency(s: AppState, d: Derived): HTMLElement {
           {},
           x.text[L],
           x.source
-            ? h('span', { class: `src src-${x.source}` }, ` · ${SOURCE_LABEL[x.source][L]}`)
+            ? h('span', { class: `src src-${x.source}` }, SOURCE_LABEL[x.source][L])
             : null,
         ),
       ),
