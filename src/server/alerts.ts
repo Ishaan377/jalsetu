@@ -141,8 +141,9 @@ export function activeCap(xml: string, item: OfficialAlert, now: number): Offici
     tag(raw, 'status') !== 'Actual' ||
     tag(raw, 'scope') !== 'Public' ||
     !['Alert', 'Update'].includes(tag(raw, 'msgType'))
-  )
+  ) {
     return null;
+  }
   const infos = raw.match(/<info\b[^>]*>[\s\S]*?<\/info>/gi) ?? [];
   const en = infos.find((i) => /^en/i.test(tag(i, 'language'))) ?? infos[0];
   const hi = infos.find((i) => /^hi/i.test(tag(i, 'language')));
@@ -181,13 +182,15 @@ export async function loadAlerts(
         !/^https:\/\/sachet\.ndma\.gov\.in\/cap_public_website\/FetchXMLFile\?identifier=\d+$/i.test(
           item.link,
         )
-      )
+      ) {
         throw new Error('Missing SACHET source');
+      }
       return activeCap(await cachedXml(item.link, fetcher, now), item, now);
     }),
   );
-  if (results.length && results.every((r) => r.status === 'rejected'))
+  if (results.length && results.every((r) => r.status === 'rejected')) {
     throw new Error('CAP unavailable');
+  }
   const valid = results.flatMap((r) => (r.status === 'fulfilled' && r.value ? [r.value] : []));
   return valid.filter(
     (a, i) => valid.findIndex((b) => a.title === b.title && a.source === b.source) === i,

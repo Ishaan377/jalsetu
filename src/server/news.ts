@@ -52,10 +52,14 @@ export function parseNews(xml: string, now: number): MapReport[] {
       at > now ||
       now - at > WEEK ||
       !/^https:\/\/(?:www\.)?newsonair\.gov\.in\/[a-z0-9-]+\/?$/i.test(link)
-    )
+    ) {
       continue;
-    if (!/\b(flood(?:ing|s|ed)?|water[- ]?logg(?:ing|ed)|inundat\w*|heavy rain\w*)\b/i.test(title))
+    }
+    if (
+      !/\b(flood(?:ing|s|ed)?|water[- ]?logg(?:ing|ed)|inundat\w*|heavy rain\w*)\b/i.test(title)
+    ) {
       continue;
+    }
     const place = places.find(([pattern]) =>
       new RegExp('\\b(' + pattern + ')\\b', 'i').test(title),
     );

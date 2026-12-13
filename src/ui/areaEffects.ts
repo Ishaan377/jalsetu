@@ -78,8 +78,9 @@ export function createEffects(
   const DROPS = 260;
   const rainPos = new Float32Array(DROPS * 6);
   const rainSeed = new Float32Array(DROPS * 3);
-  for (let i = 0; i < DROPS; i++)
+  for (let i = 0; i < DROPS; i++) {
     rainSeed.set([Math.random(), Math.random(), 0.6 + Math.random() * 0.8], i * 3);
+  }
   const rainGeom = new THREE.BufferGeometry();
   rainGeom.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
   const rainMat = new THREE.LineBasicMaterial({ color: 0xabddfb, transparent: true, opacity: 0 });
@@ -296,8 +297,9 @@ export function createEffects(
       cancelAnimationFrame(raf);
       for (const entry of zoneMeshes.values()) entry.mat.dispose();
       for (const p of pulses) p.mat.dispose();
-      for (const resource of [unitPlane, rainGeom, rainMat, dotGeom, dotMat, ringGeom, ringMat])
+      for (const resource of [unitPlane, rainGeom, rainMat, dotGeom, dotMat, ringGeom, ringMat]) {
         resource.dispose();
+      }
       renderer.dispose();
     },
   };

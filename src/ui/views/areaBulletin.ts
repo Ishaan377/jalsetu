@@ -90,7 +90,7 @@ export function annList(
 ): Node[] {
   if (sim) {
     const items = noticeLog.slice(0, limit ?? noticeLog.length);
-    if (!items.length)
+    if (!items.length) {
       return [
         h(
           'p',
@@ -98,6 +98,7 @@ export function annList(
           at('annEmpty', lang, { region: REGIONS.patna.name[lang] }),
         ),
       ];
+    }
     return [
       h(
         'ul',
@@ -114,9 +115,10 @@ export function annList(
       ),
     ];
   }
-  if (alertsState === 'loading')
+  if (alertsState === 'loading') {
     return [h('p', { class: 'small muted', role: 'status' }, at('annLoading', lang))];
-  if (alertsState === 'error')
+  }
+  if (alertsState === 'error') {
     return [
       h(
         'p',
@@ -130,13 +132,14 @@ export function annList(
         ),
       ),
     ];
+  }
   const items = alerts.slice(0, limit);
   const parts: Node[] = [];
-  if (!items.length)
+  if (!items.length) {
     parts.push(
       h('p', { class: 'small muted' }, at('annEmpty', lang, { region: stateName(state, lang) })),
     );
-  else
+  } else {
     parts.push(
       h(
         'ul',
@@ -149,6 +152,7 @@ export function annList(
         ),
       ),
     );
+  }
   parts.push(
     h(
       'p',

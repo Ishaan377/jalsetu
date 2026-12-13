@@ -54,8 +54,9 @@ export function renderUnderstood(s: AppState, d: Derived): HTMLElement {
   groups.forwarded.push(...r.forwarded_claims);
   groups.observed.push(...r.image_observations);
   const critical = new Set(r.hazards.flatMap((hz) => HAZARDS[hz].criticalFlags));
-  for (const f of critical)
+  for (const f of critical) {
     if (r.flags[f].value === 'unknown') groups.missing.push(FLAG_LABEL[f][L]);
+  }
   for (const m of r.missing) groups.missing.push(MISSING_LABEL[m][L]);
 
   const order: (Source | 'missing')[] = [

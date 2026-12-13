@@ -6,3 +6,8 @@ playwright-report
 test-results
 package-lock.json
 src/data/states.json
+.impeccable
+.taste-skill
+.vercel
+demo-video
+*.pdf

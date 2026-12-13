@@ -14,7 +14,7 @@ export default async function analyze(req: VercelRequest, res: VercelResponse): 
 
   if (!apiKey || !model) {
     res.status(500).json({ error: 'server_error' });
-    console.log(JSON.stringify({ status: 500, reason: 'missing_config' }));
+    console.info(JSON.stringify({ status: 500, reason: 'missing_config' }));
     return;
   }
 
@@ -39,6 +39,6 @@ export default async function analyze(req: VercelRequest, res: VercelResponse): 
   );
 
   // Logs carry only status and timing — never report content.
-  console.log(JSON.stringify({ status: result.status, ms: Date.now() - started }));
+  console.info(JSON.stringify({ status: result.status, ms: Date.now() - started }));
   res.status(result.status).json(result.body);
 }

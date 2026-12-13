@@ -94,8 +94,9 @@ const clean = (s: string | null): string | null => (s === null ? null : sanitise
  */
 function normaliseFlag(f: Flag): Flag {
   const evidence = clean(f.evidence);
-  if (f.value === 'no' && !evidence?.trim())
+  if (f.value === 'no' && !evidence?.trim()) {
     return { value: 'unknown', source: null, evidence: null };
+  }
   const source = f.value !== 'unknown' && f.source === null ? 'reported' : f.source;
   return { value: f.value, source, evidence };
 }
@@ -134,8 +135,9 @@ function clampLengths(raw: unknown): unknown {
   for (const key of ['location', 'people'] as const) {
     if (typeof o[key] === 'object' && o[key] !== null) {
       const inner = { ...(o[key] as Record<string, unknown>) };
-      for (const k of ['text', 'locality_or_block', 'landmark', 'count_text'])
+      for (const k of ['text', 'locality_or_block', 'landmark', 'count_text']) {
         if (k in inner) inner[k] = cut(inner[k], LIMITS.text);
+      }
       if ('vulnerable' in inner) inner.vulnerable = cutList(inner.vulnerable, LIMITS.vulnerable);
       o[key] = inner;
     }
@@ -158,8 +160,9 @@ export type ParseResult = { ok: true; record: IncidentRecord } | { ok: false; er
 /** Validate untrusted model output, then normalise and sanitise it. */
 export function parseRecord(raw: unknown): ParseResult {
   const result = ModelRecordSchema.safeParse(clampLengths(raw));
-  if (!result.success)
+  if (!result.success) {
     return { ok: false, error: result.error.issues[0]?.message ?? 'invalid record' };
+  }
   const m = result.data;
   const hazards = [...new Set(m.hazards)];
   const flags = Object.fromEntries(FLAG_NAMES.map((f) => [f, normaliseFlag(m.flags[f])])) as Record<

@@ -27,6 +27,10 @@ export async function analyze(req: AnalyzeRequest, signal?: AbortSignal): Promis
   if (!res.ok || !body?.record) return { ok: false, error: body?.error ?? 'server_error' };
   const parsed = parseRecord(body.record);
   return parsed.ok
-    ? { ok: true, record: parsed.record, mapToken: typeof body.mapToken === 'string' ? body.mapToken : null }
+    ? {
+        ok: true,
+        record: parsed.record,
+        mapToken: typeof body.mapToken === 'string' ? body.mapToken : null,
+      }
     : { ok: false, error: 'ai_bad_output' };
 }

@@ -33,6 +33,7 @@ quality first), plus the user's explicit asks: three.js effects, more animation,
 ## 3. Goals / non-goals / anti-goals
 
 **Goals**
+
 1. Tab switcher (My area | Report), keyboard and screen-reader accessible, remembers last tab.
 2. My area map of Patna district with: report markers that pop in; hover/tap description card
    (type, time ago, summary, photo thumbnail, ✓ Verified / ? Unconfirmed / 🏛 Official / 📰 News,
@@ -88,17 +89,18 @@ the reporter's identity; claiming "Verified" from a single report.
 
 ## 5. Approaches (map/effects stack)
 
-| | Option | Trade-off | Verdict |
-|---|---|---|---|
-| A | Keep Leaflet, draw ripples with a separate three.js canvas synced to Leaflet | No 3D camera link, drift on zoom/pan | Rejected |
-| **B** | **MapLibre GL JS + three.js custom layer (shared WebGL context)** | **Smooth vector map, three.js meshes in map coordinates, one renderer** | **Chosen** |
-| C | deck.gl | Heavy, not three.js (user asked for three.js) | Rejected |
+|       | Option                                                                       | Trade-off                                                               | Verdict    |
+| ----- | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------- | ---------- |
+| A     | Keep Leaflet, draw ripples with a separate three.js canvas synced to Leaflet | No 3D camera link, drift on zoom/pan                                    | Rejected   |
+| **B** | **MapLibre GL JS + three.js custom layer (shared WebGL context)**            | **Smooth vector map, three.js meshes in map coordinates, one renderer** | **Chosen** |
+| C     | deck.gl                                                                      | Heavy, not three.js (user asked for three.js)                           | Rejected   |
 
 Data approaches: see §2 (user chose C).
 
 ## 6. Design
 
 ### 6.1 Data model (`src/core/area/`)
+
 ```
 AreaReport { id, lat, lng, hazard: HazardType, summary: Bi|string, at: epoch ms,
              source: 'user'|'official'|'news'|'sim', photoUrl?: string, outlet?: {name,url},
@@ -106,6 +108,7 @@ AreaReport { id, lat, lng, hazard: HazardType, summary: Bi|string, at: epoch ms,
 Cluster   { hazard, center, radiusM, reports[], verified: boolean }
 SafeSpot  { id, name, lat, lng, kind: 'relief'|'school'|'high_ground', official: boolean, capacityHint?: never }
 ```
+
 Pure, tested functions: `clusterReports(reports, now)` (same hazard, ≤ 500 m, ≤ 2 h, ≥ 3 independent →
 verified; official → verified), `dangerZones(clusters)` (verified clusters with level ≥ high →
 circle/hull polygons), `areaLevel(point, reports, zones)`, `buildAreaReport(point, …)`,
@@ -113,11 +116,13 @@ circle/hull polygons), `areaLevel(point, reports, zones)`, `buildAreaReport(poin
 capacity-weighted round robin), `isNear(point, zone, m)`.
 
 ### 6.2 Map (`src/ui/map/`)
+
 MapLibre map, Patna bounds; layers: zones (three.js ripple custom layer), routes (line layer with
 dash animation), safe spots (symbols), reports (HTML markers for crisp pop animation + accessible
 buttons). Card on hover (pointer) / tap (touch) / Enter (keyboard); one card at a time.
 
 ### 6.3 Simulation (`src/sim/`)
+
 A timeline of events (`t` seconds → event) driving the same store as live mode: add report, add
 notice, set rain intensity, raise water level (zone radius), user state change, route assign,
 people dots start. A step list with caption text (en/hi) and the event range it covers; controls
@@ -126,16 +131,19 @@ Gandhi Ghat, Kankarbagh, Rajendra Nagar), echoing the Sept 2026 flood. Routes in
 precomputed polylines stored in the repo (no ORS calls), so it works offline and for judges.
 
 ### 6.4 Routing (live)
+
 `POST /api/route` → ORS `driving-car`/`foot-walking` directions with `options.avoid_polygons` =
 current danger zones, `alternative_routes` (target_count 3); server picks the assigned alternative.
 Without an ORS key, live routing is hidden and the reason shown.
 
 ### 6.5 Calm design rules
+
 Copy leads with the action; levels use the existing words; urgent card: one sentence of what is
 happening, one action button; no sound; red only for zones and 112; the simulation badge never
 disappears; end card shows "You reached a safer place" + recap.
 
 ## 7. Testing
+
 Unit (Vitest): clustering/verification thresholds (2 vs 3 reports, 499 vs 501 m, 1 h 59 vs 2 h 01),
 official auto-verify, zones, area level, area report, route spread (100 users → no spot > 40%),
 simulation timeline ordering and step seek. E2E (Playwright): tab switch + a11y scan; outside
@@ -143,21 +151,24 @@ notice; simulation plays to the route step (marker count grows, verified badge a
 hover, route visible); reduced-motion has no animation; Report → Add to the map shows the marker.
 
 ## 8. Order of work (cut line)
+
 1. Core area logic + tests (1 h) 2. Tabs + MapLibre map + markers + cards (1.5 h)
-3. three.js ripple layer + pop/route animations (1 h) 4. Simulation timeline + walkthrough (1.5 h)
-5. Generate my area report + Add to the map (0.75 h) 6. Live routing via ORS (0.5 h)
-7. Deploy + tests + screenshots (0.5 h) 8. Remotion video (1 h) 9. News markers (0.5 h)
-10. Firebase shared mode (only if ≥ 1.5 h left).
-Cut order: Firebase → news markers → live ORS routing (simulation keeps precomputed routes) →
-rain overlay → people dots.
+2. three.js ripple layer + pop/route animations (1 h) 4. Simulation timeline + walkthrough (1.5 h)
+3. Generate my area report + Add to the map (0.75 h) 6. Live routing via ORS (0.5 h)
+4. Deploy + tests + screenshots (0.5 h) 8. Remotion video (1 h) 9. News markers (0.5 h)
+5. Firebase shared mode (only if ≥ 1.5 h left).
+   Cut order: Firebase → news markers → live ORS routing (simulation keeps precomputed routes) →
+   rain overlay → people dots.
 
 ## 9. Needs from the user
+
 - Free OpenRouteService key (openrouteservice.org → Sign up → Tokens), added to `.env.local` as
   `ORS_API_KEY=` (I'll copy it to Vercel the same way as the Gemini key).
 - Later, if phase 2: a Firebase project.
 - Upload the final video.
 
 ## 10. Left to the builder
+
 Exact colours/opacity of the ripple, caption copy, simulation event timings, number of simulated
 reports (~25–35), card layout, route line style, which RSS outlets (must be established national
 outlets with public RSS).

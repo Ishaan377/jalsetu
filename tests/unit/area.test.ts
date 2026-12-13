@@ -115,8 +115,9 @@ describe('safe routes', () => {
   it('leaves the zone quickly and never ends inside one', () => {
     for (const r of routes) {
       const end = r.path[r.path.length - 1]!;
-      for (const z of zones)
+      for (const z of zones) {
         expect(distanceM({ lat: end[0], lng: end[1] }, z)).toBeGreaterThan(z.radiusM);
+      }
     }
   });
 });

@@ -75,15 +75,18 @@ export function parseSubmit(
   body: unknown,
   checkTitle?: TitleCheck,
 ): { ok: LiveSubmit; region: RegionId } | { error: SubmitError } {
-  if (typeof body !== 'object' || body === null || Array.isArray(body))
+  if (typeof body !== 'object' || body === null || Array.isArray(body)) {
     return { error: 'bad_request' };
+  }
   const b = body as Record<string, unknown>;
-  if (!finite(b.lat) || !finite(b.lng) || Math.abs(b.lat) > 90 || Math.abs(b.lng) > 180)
+  if (!finite(b.lat) || !finite(b.lng) || Math.abs(b.lat) > 90 || Math.abs(b.lng) > 180) {
     return { error: 'bad_request' };
+  }
   if (!KINDS.includes(b.kind as ReportKind)) return { error: 'bad_request' };
   if (b.severity !== 1 && b.severity !== 2 && b.severity !== 3) return { error: 'bad_request' };
-  if (typeof b.device !== 'string' || !/^[A-Za-z0-9-]{8,64}$/.test(b.device))
+  if (typeof b.device !== 'string' || !/^[A-Za-z0-9-]{8,64}$/.test(b.device)) {
     return { error: 'bad_request' };
+  }
   // Free text is never kept: only a stamped Gemini title or a fixed answer reaches other people.
   let title: Bi | null = null;
   const t = b.title as Partial<Bi> | undefined;
@@ -96,9 +99,9 @@ export function parseSubmit(
     t.hi.length <= MAX_TITLE &&
     typeof b.token === 'string' &&
     checkTitle({ en: t.en, hi: t.hi }, b.token)
-  )
+  ) {
     title = { en: t.en.trim(), hi: t.hi.trim() };
-  else if (b.preset === 'water' || b.preset === 'help') title = PRESET_TITLES[b.preset]!;
+  } else if (b.preset === 'water' || b.preset === 'help') title = PRESET_TITLES[b.preset]!;
   const region = regionAt(b.lat, b.lng);
   if (!region) return { error: 'outside_area' };
   return {

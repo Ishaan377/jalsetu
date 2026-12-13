@@ -4,6 +4,7 @@ Base: the user's jalsetu-v2 handoff (two tabs, Leaflet + three.js, sim, SACHET a
 via Upstash) merged into Ishaan377/jalsetu. Backup of v2-report-form: git tag `v2-report-form`.
 
 Approved changes
+
 1. Map-first layout: map fills the viewport (desktop side panel, phone bottom sheet); calmer basemap
    (CARTO Positron, OSM attribution); redesigned legend; live GPS follow with accuracy ring and
    re-centre; map pans anywhere in India.

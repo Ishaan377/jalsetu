@@ -44,15 +44,17 @@ function checkMedia(body: Record<string, unknown>): ErrorCode | null {
     const mime = baseMime(String(image.mime ?? ''));
     if (!(IMAGE_MIMES as readonly string[]).includes(mime)) return 'unsupported_media';
     image.mime = mime;
-    if (typeof image.base64 === 'string' && base64Bytes(image.base64) > LIMITS.imageBytes)
+    if (typeof image.base64 === 'string' && base64Bytes(image.base64) > LIMITS.imageBytes) {
       return 'too_large';
+    }
   }
   if (audio && typeof audio === 'object') {
     const mime = baseMime(String(audio.mime ?? ''));
     if (!(AUDIO_MIMES as readonly string[]).includes(mime)) return 'unsupported_media';
     audio.mime = mime;
-    if (typeof audio.base64 === 'string' && base64Bytes(audio.base64) > LIMITS.audioBytes)
+    if (typeof audio.base64 === 'string' && base64Bytes(audio.base64) > LIMITS.audioBytes) {
       return 'too_large';
+    }
   }
   return null;
 }
@@ -74,8 +76,9 @@ export async function handleAnalyze(
   if (req.method !== 'POST') return fail(405, 'bad_request');
   if (!sameOrigin(req.origin, req.host)) return fail(403, 'forbidden');
   if (req.size > LIMITS.bodyBytes) return fail(413, 'too_large');
-  if (typeof req.body !== 'object' || req.body === null || Array.isArray(req.body))
+  if (typeof req.body !== 'object' || req.body === null || Array.isArray(req.body)) {
     return fail(400, 'bad_request');
+  }
 
   const body = structuredClone(req.body) as Record<string, unknown>;
   const mediaError = checkMedia(body);
@@ -106,6 +109,8 @@ export async function handleAnalyze(
   if (!result.ok) return fail(502, 'ai_bad_output');
   const r = result.record;
   const mapToken =
-    deps.signTitle && r.is_genuine && r.map_title.en && r.map_title.hi ? deps.signTitle(r.map_title) : undefined;
+    deps.signTitle && r.is_genuine && r.map_title.en && r.map_title.hi
+      ? deps.signTitle(r.map_title)
+      : undefined;
   return { status: 200, body: mapToken ? { record: r, mapToken } : { record: r } };
 }

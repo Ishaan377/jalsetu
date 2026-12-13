@@ -118,8 +118,9 @@ export function buildReport(
   const danger = u.reasons.filter((x) => x.flag !== null);
   if (danger.length > 0) {
     out.push('', `${t('danger')}:`);
-    for (const d of danger)
+    for (const d of danger) {
       out.push(`- ${d.text[lang]}${d.source ? ` (${SOURCE_LABEL[d.source][lang]})` : ''}`);
+    }
   }
 
   const unconfirmed = [
@@ -133,10 +134,11 @@ export function buildReport(
   }
   if (ctx.entries.length > 0) {
     out.push('', `${t('contacts')}:`);
-    for (const e of ctx.entries)
+    for (const e of ctx.entries) {
       out.push(
         `- ${lang === 'hi' ? e.name_hi : e.name_en}: ${e.phone}${e.phone_alt ? ` / ${e.phone_alt}` : ''}`,
       );
+    }
   }
   if (ctx.callback?.trim()) out.push('', `${t('callback')}: ${ctx.callback.trim()}`);
   if (r.original_quote) out.push('', `${t('quote')}: "${r.original_quote}"`);

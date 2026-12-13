@@ -6,7 +6,9 @@ import type { Bi } from '../core/types.js';
  * at the API. Only titles that passed the genuineness check are ever stamped.
  */
 export function signTitle(secret: string, title: Bi): string {
-  return createHmac('sha256', secret).update(JSON.stringify([title.en, title.hi])).digest('base64url');
+  return createHmac('sha256', secret)
+    .update(JSON.stringify([title.en, title.hi]))
+    .digest('base64url');
 }
 
 export function verifyTitle(secret: string, title: Bi, token: string): boolean {
@@ -17,5 +19,10 @@ export function verifyTitle(secret: string, title: Bi, token: string): boolean {
 
 /** The signing secret: a dedicated env var, else one derived from the Gemini key (server only). */
 export function titleSecret(env: Record<string, string | undefined>): string {
-  return env.MAP_SIGNING_SECRET || createHmac('sha256', 'jalsetu-map-title').update(env.GEMINI_API_KEY ?? 'dev').digest('hex');
+  return (
+    env.MAP_SIGNING_SECRET ||
+    createHmac('sha256', 'jalsetu-map-title')
+      .update(env.GEMINI_API_KEY ?? 'dev')
+      .digest('hex')
+  );
 }

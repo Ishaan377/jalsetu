@@ -5,8 +5,9 @@ describe('i18n', () => {
   test('English and Hindi have exactly the same keys, none empty', () => {
     expect(Object.keys(STRINGS.hi).sort()).toEqual(Object.keys(STRINGS.en).sort());
     for (const lang of ['en', 'hi'] as const) {
-      for (const [k, v] of Object.entries(STRINGS[lang]))
+      for (const [k, v] of Object.entries(STRINGS[lang])) {
         expect(v.trim().length, `${lang}.${k}`).toBeGreaterThan(0);
+      }
     }
   });
 

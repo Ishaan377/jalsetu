@@ -128,8 +128,9 @@ describe('SACHET feed and CAP documents', () => {
   it('caches the feed, revalidates ETags and drops expired messages', async () => {
     clearAlertCache();
     const fetcher = vi.fn(async (u: RequestInfo | URL, init?: RequestInit) => {
-      if (new Headers(init?.headers).get('If-None-Match') === '"abc"')
+      if (new Headers(init?.headers).get('If-None-Match') === '"abc"') {
         return new Response(null, { status: 304 });
+      }
       return new Response(u === link ? cap : html, { headers: { ETag: '"abc"' } });
     });
     expect(await loadAlerts(fetcher, now, 'BR')).toHaveLength(1);
@@ -159,6 +160,7 @@ it('news needs a matching place, flood wording, fresh date and a publisher link'
     rss.replace('Heavy rain', 'Arts festival'),
     rss.replace('.gov.in/', '.gov.in.example.com/'),
     rss.replace('13 Dec', '02 Dec'),
-  ])
+  ]) {
     expect(parseNews(bad, now)).toEqual([]);
+  }
 });

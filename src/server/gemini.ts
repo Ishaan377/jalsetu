@@ -88,8 +88,9 @@ export async function geminiExtract(
   try {
     return await generate(env.model, deadline);
   } catch (err) {
-    if (env.fallbackModel && isModelUnavailable(err) && !deadline.aborted)
+    if (env.fallbackModel && isModelUnavailable(err) && !deadline.aborted) {
       return generate(env.fallbackModel, deadline);
+    }
     throw err;
   }
 }

@@ -231,8 +231,9 @@ function setTab(tab: 'area' | 'report') {
 
 function kindFor(d: Derived): ReportKind {
   const hz = d.record.hazards;
-  if (d.urgency.level === 'critical' && (hz.includes('flood') || hz.includes('waterlogging')))
+  if (d.urgency.level === 'critical' && (hz.includes('flood') || hz.includes('waterlogging'))) {
     return 'rescue';
+  }
   if (hz.includes('flood')) return 'flood';
   if (hz.includes('waterlogging')) return 'waterlogging';
   if (hz.includes('electrical')) return 'power';
@@ -248,8 +249,9 @@ function addToMap(d: Derived) {
     !d.record.is_genuine ||
     addedId === 'sending' ||
     myReports.list().some((r) => r.id === addedId)
-  )
+  ) {
     return;
+  }
   const summary = (d.record.summary || s.text).slice(0, 240);
   const t = d.record.map_title;
   const title = mapToken && t.en && t.hi ? { title: t, token: mapToken } : {};
@@ -494,7 +496,7 @@ function render() {
         modeControl(s, (mode) => store.set({ mode, modeTouched: true }), 'mode-r'),
       ),
     );
-    if (s.demo)
+    if (s.demo) {
       main.push(
         h(
           'div',
@@ -519,6 +521,7 @@ function render() {
             : null,
         ),
       );
+    }
     main.push(renderUrgency(s, d));
     main.push(renderContacts(s, d, speakButton));
     main.push(renderSteps(s, d, speakButton));

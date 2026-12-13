@@ -59,14 +59,16 @@ export function buildCallScript(r: IncidentRecord, u: UrgencyResult, lang: Lang)
         : `The place can be reached ${ACCESS_LABEL[r.access].en}.`,
     );
   }
-  if (r.already_contacted_authorities === 'no')
+  if (r.already_contacted_authorities === 'no') {
     lines.push(
       hi ? 'अभी तक किसी ने अधिकारियों को कॉल नहीं किया है।' : 'No one has called the authorities yet.',
     );
-  if (r.already_contacted_authorities === 'yes')
+  }
+  if (r.already_contacted_authorities === 'yes') {
     lines.push(
       hi ? 'अधिकारियों को पहले भी कॉल किया गया है।' : 'The authorities have already been called once.',
     );
+  }
 
   lines.push(hi ? 'मेरा फ़ोन नंबर है ____।' : 'My phone number is ____.');
   return lines.join(' ');

@@ -10,9 +10,7 @@
     "reporterMode": "on_site"
   },
   "record": {
-    "hazards": [
-      "road_accident"
-    ],
+    "hazards": ["road_accident"],
     "summary": "A road accident involving a bike and an auto-rickshaw occurred near Raja Bazar on Bailey Road. One person is lying on the road, and their condition is unknown. Traffic is congested.",
     "reporter_relation": "on_site",
     "location": {
@@ -99,10 +97,7 @@
     "image_observations": [],
     "forwarded_claims": [],
     "already_contacted_authorities": "unknown",
-    "missing": [
-      "immediate_danger",
-      "authorities_contacted"
-    ],
+    "missing": ["immediate_danger", "authorities_contacted"],
     "input_language": "hinglish",
     "original_quote": "Bailey Road pe Raja Bazar ke paas bike aur auto ka accident hua hai, ek aadmi road pe gira hua hai, pata nahi hosh mein hai ya nahi. Traffic jam hai.",
     "map_title": {

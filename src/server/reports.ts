@@ -72,14 +72,16 @@ export async function handleReports(
     if (req.method !== 'POST') return { status: 405, body: { error: 'bad_request' } };
     if (!sameOrigin(req.origin, req.host)) return { status: 403, body: { error: 'forbidden' } };
     const parsed = parseSubmit(req.body, deps.checkTitle);
-    if ('error' in parsed)
+    if ('error' in parsed) {
       return { status: parsed.error === 'outside_area' ? 422 : 400, body: { error: parsed.error } };
+    }
     const by = createHash('sha256')
       .update(`${deps.salt ?? 'jalsetu'}:${parsed.ok.device}`)
       .digest('hex')
       .slice(0, 16);
-    if (!deps.limiter.take(`ip:${req.ip}`) || !deps.limiter.take(`by:${by}`))
+    if (!deps.limiter.take(`ip:${req.ip}`) || !deps.limiter.take(`by:${by}`)) {
       return { status: 429, body: { error: 'rate_limited' } };
+    }
     const { lat, lng, kind, severity, title } = parsed.ok;
     const stored: StoredReport = {
       lat: Math.round(lat * 1e4) / 1e4,

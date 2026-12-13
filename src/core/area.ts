@@ -139,13 +139,14 @@ export function dangerZones(all: MapReport[]): Zone[] {
   );
   const parent = water.map((_, i) => i);
   const find = (i: number): number => (parent[i] === i ? i : (parent[i] = find(parent[i]!)));
-  for (let i = 0; i < water.length; i++)
+  for (let i = 0; i < water.length; i++) {
     for (let j = i + 1; j < water.length; j++) {
       const a = water[i]!,
         b = water[j]!;
       const link = Math.max(ZONE_LINK_M, a.zoneM ?? 0, b.zoneM ?? 0);
       if (distanceM(a, b) <= link) parent[find(i)] = find(j);
     }
+  }
   const groups = new Map<number, MapReport[]>();
   water.forEach((r, i) => groups.set(find(i), [...(groups.get(find(i)) ?? []), r]));
   return [...groups.values()].map((g) => {
@@ -246,7 +247,7 @@ export function assessArea(
 
 /** Plain, calm steps: what to do comes first. */
 export function areaAdvice(level: AreaLevel): Bi[] {
-  if (level === 'danger')
+  if (level === 'danger') {
     return [
       {
         en: 'Move to higher ground or an upper floor now, calmly.',
@@ -260,7 +261,8 @@ export function areaAdvice(level: AreaLevel): Bi[] {
       { en: 'Stay away from electric poles and wires.', hi: 'बिजली के खंभों और तारों से दूर रहें।' },
       { en: 'If anyone is trapped or hurt, call 112.', hi: 'कोई फँसा या घायल हो तो 112 पर कॉल करें।' },
     ];
-  if (level === 'watch')
+  }
+  if (level === 'watch') {
     return [
       {
         en: 'Keep your phone charged and water, medicines and documents ready.',
@@ -275,6 +277,7 @@ export function areaAdvice(level: AreaLevel): Bi[] {
         hi: 'संदेश आगे भेजने से पहले सरकारी सूचना देखें।',
       },
     ];
+  }
   return [
     {
       en: 'The map can miss hazards. Check official updates and conditions around you.',
@@ -323,7 +326,7 @@ const pointOf = (g: Grid, x: number, y: number) => ({
 /** Cost of entering each cell: high inside a zone (deeper is worse), plus how busy it already is. */
 function costField(g: Grid, zones: Zone[], load: Float32Array) {
   const cost = new Float32Array(g.w * g.h);
-  for (let y = 0; y < g.h; y++)
+  for (let y = 0; y < g.h; y++) {
     for (let x = 0; x < g.w; x++) {
       const p = pointOf(g, x, y);
       let c = 1;
@@ -334,6 +337,7 @@ function costField(g: Grid, zones: Zone[], load: Float32Array) {
       }
       cost[y * g.w + x] = c + load[y * g.w + x]!;
     }
+  }
   return cost;
 }
 
@@ -464,23 +468,26 @@ export function assignRoutes(
     for (const c of best.cells) {
       const x = c % g.w,
         y = (c / g.w) | 0;
-      for (let dy = -1; dy <= 1; dy++)
+      for (let dy = -1; dy <= 1; dy++) {
         for (let dx = -1; dx <= 1; dx++) {
           const nx = x + dx,
             ny = y + dy;
-          if (nx >= 0 && ny >= 0 && nx < g.w && ny < g.h)
+          if (nx >= 0 && ny >= 0 && nx < g.w && ny < g.h) {
             load[ny * g.w + nx]! += dx || dy ? 0.6 : 1.2;
+          }
         }
+      }
     }
     const path = simplify(g, best.cells);
     path[0] = [person.lat, person.lng];
     path[path.length - 1] = [best.spot.lat, best.spot.lng];
     let lengthM = 0;
-    for (let i = 1; i < path.length; i++)
+    for (let i = 1; i < path.length; i++) {
       lengthM += distanceM(
         { lat: path[i - 1]![0], lng: path[i - 1]![1] },
         { lat: path[i]![0], lng: path[i]![1] },
       );
+    }
     out.push({ personId: person.id, spotId: best.spot.id, path, lengthM });
   }
   return out;

@@ -101,8 +101,9 @@ function localApi(): Plugin {
         res.setHeader('Content-Type', 'application/json');
         try {
           const region = url.searchParams.get('region');
-          if (region !== 'patna' && region !== 'udupi' && region !== 'india')
+          if (region !== 'patna' && region !== 'udupi' && region !== 'india') {
             throw new Error('region');
+          }
           res.end(
             JSON.stringify({
               alerts: await regionalAlerts(region, url.searchParams.get('state')),
@@ -149,5 +150,6 @@ function serviceWorker(): Plugin {
 
 export default defineConfig({
   plugins: [localApi(), serviceWorker()],
-  build: { target: 'es2022', sourcemap: false },
+  // three.js (map effects) is loaded on demand in its own chunk, so it never blocks first paint.
+  build: { target: 'es2022', sourcemap: false, chunkSizeWarningLimit: 600 },
 });

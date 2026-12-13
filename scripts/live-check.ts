@@ -29,16 +29,18 @@ function toneWav(): string {
   buf.writeUInt16LE(16, 34);
   buf.write('data', 36);
   buf.writeUInt32LE(n * 2, 40);
-  for (let i = 0; i < n; i++)
+  for (let i = 0; i < n; i++) {
     buf.writeInt16LE(Math.round(Math.sin((2 * Math.PI * 440 * i) / rate) * 2000), 44 + i * 2);
+  }
   return buf.toString('base64');
 }
 
 const ai = new GoogleGenAI({ apiKey });
 const listed: string[] = [];
 for await (const m of await ai.models.list()) {
-  if (m.name && /gemini/.test(m.name) && m.supportedActions?.includes('generateContent'))
+  if (m.name && /gemini/.test(m.name) && m.supportedActions?.includes('generateContent')) {
     listed.push(m.name.replace('models/', ''));
+  }
 }
 console.log('models available:', listed.filter((m) => /flash|hydrogen|lite/.test(m)).join(', '));
 

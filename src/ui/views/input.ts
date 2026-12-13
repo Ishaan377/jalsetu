@@ -27,10 +27,12 @@ export interface DemoButton {
 /** One-line status under the location switch: where the pin landed, or why there is none. */
 export function locationStatus(s: AppState): HTMLElement | null {
   const L = s.lang;
-  if (s.locStatus === 'locating')
+  if (s.locStatus === 'locating') {
     return h('p', { class: 'loc-status', role: 'status' }, t('locating', L));
-  if (s.locStatus === 'denied')
+  }
+  if (s.locStatus === 'denied') {
     return h('p', { class: 'loc-status', role: 'status' }, t('locationDenied', L));
+  }
   if (!s.fix) return null;
   const d = districtFromFix(s.fix);
   const msg =

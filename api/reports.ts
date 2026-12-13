@@ -27,6 +27,6 @@ export default async function reports(req: VercelRequest, res: VercelResponse): 
       checkTitle: (t, token) => verifyTitle(titleSecret(process.env), t, token),
     },
   );
-  console.log(JSON.stringify({ route: 'reports', method: req.method, status: result.status }));
+  console.info(JSON.stringify({ route: 'reports', method: req.method, status: result.status }));
   res.status(result.status).json(result.body);
 }

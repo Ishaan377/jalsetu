@@ -18,11 +18,11 @@ JalSetu helps residents, volunteers and relatives answer those questions in **Hi
 2. Under **Report**, choose **Children stuck near school**. The result is **Critical**, with reasons and 112 first. Review the call script, then edit the message before sharing. The examples use recorded model output and cannot post to the map.
 3. Switch to **हिंदी** to try the remote family example. For the offline path, let the page finish loading online, disconnect, reload, then choose **Report → Answer a checklist instead → Flood → People trapped → Yes**.
 
-| My area | Fictional flood | Example routes |
-| --- | --- | --- |
+| My area                                                                           | Fictional flood                                                                              | Example routes                                                                              |
+| --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
 | ![Patna map with report and official alert counts](docs/screenshots/area-map.jpg) | ![Step six of the simulation with rising water near Danapur](docs/screenshots/flood-sim.jpg) | ![Fictional relief points with separate routes for neighbours](docs/screenshots/routes.jpg) |
-| **Report an incident** | **Review the reasons** | **Report for family in Hindi** |
-| ![Report form for text, images and voice](docs/screenshots/input.jpg) | ![Critical estimate with the evidence for each reason](docs/screenshots/result-critical.jpg) | ![Hindi example of reporting a call from a relative](docs/screenshots/hindi-remote.jpg) |
+| **Report an incident**                                                            | **Review the reasons**                                                                       | **Report for family in Hindi**                                                              |
+| ![Report form for text, images and voice](docs/screenshots/input.jpg)             | ![Critical estimate with the evidence for each reason](docs/screenshots/result-critical.jpg) | ![Hindi example of reporting a call from a relative](docs/screenshots/hindi-remote.jpg)     |
 
 More screens include the [forwarded message example](docs/screenshots/forwarded.jpg), [sourced safety steps](docs/screenshots/steps.jpg) and [editable report](docs/screenshots/report-share.jpg). Counts and forecasts in the screenshots are snapshots.
 
@@ -34,13 +34,13 @@ More screens include the [forwarded message example](docs/screenshots/forwarded.
 
 **Explain the estimate.** [Urgency rules](src/core/urgency.ts) run on the device. The highest matching rule sets the level and every match contributes a reason. A missing fact stays unknown. Important gaps make the estimate provisional and prompt [follow-up questions](src/core/questions.ts). Answers update the result immediately without another model request.
 
-| Estimate | Examples of rule inputs |
-| --- | --- |
-| Critical | People trapped, a person in the water, severe medical signs, fire or electricity near water or people |
-| High | Injury, a crash, people cut off or water rising where people are present |
-| Moderate | Blocked roads, supply needs or damage without a higher trigger |
-| Low | Recognised hazard with no matching danger rule |
-| Needs information | Too little detail to identify an emergency |
+| Estimate          | Examples of rule inputs                                                                               |
+| ----------------- | ----------------------------------------------------------------------------------------------------- |
+| Critical          | People trapped, a person in the water, severe medical signs, fire or electricity near water or people |
+| High              | Injury, a crash, people cut off or water rising where people are present                              |
+| Moderate          | Blocked roads, supply needs or damage without a higher trigger                                        |
+| Low               | Recognised hazard with no matching danger rule                                                        |
+| Needs information | Too little detail to identify an emergency                                                            |
 
 **Prepare the response.** [Contact matching](src/core/resources.ts) uses a dated directory. [Steps](src/core/actions.ts), a [call script](src/core/callScript.ts) and the [shareable report](src/core/report.ts) come from local rules and known details. The person can read the steps aloud, correct the text, include a location and choose WhatsApp, a short SMS, device sharing, copy or download.
 
@@ -55,12 +55,12 @@ More screens include the [forwarded message example](docs/screenshots/forwarded.
 
 A Vite and TypeScript browser app connects to four Vercel functions. The [core](src/core) holds the decision rules, [views](src/ui/views) handle presentation, and [server modules](src/server) isolate integrations.
 
-| Endpoint | Responsibility |
-| --- | --- |
-| [/api/analyze](api/analyze.ts) | Validate input, request structured Gemini output, check it with Zod and sign eligible bilingual pin titles. |
-| [/api/reports](api/reports.ts) | Store limited pin data in Redis and return corroborated reports plus a pending count. The live window is six hours with a 500-record cap. |
-| [/api/alerts](api/alerts.ts) | Select [NDMA SACHET](https://sachet.ndma.gov.in/CapFeed) feeds by state, check public alert status and expiry, and cache responses. |
-| [/api/news](api/news.ts) | Match recent [Akashvani](https://www.newsonair.gov.in/) headlines to approximate places and cache for 30 minutes. Pins link to the original story. |
+| Endpoint                       | Responsibility                                                                                                                                     |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [/api/analyze](api/analyze.ts) | Validate input, request structured Gemini output, check it with Zod and sign eligible bilingual pin titles.                                        |
+| [/api/reports](api/reports.ts) | Store limited pin data in Redis and return corroborated reports plus a pending count. The live window is six hours with a 500-record cap.          |
+| [/api/alerts](api/alerts.ts)   | Select [NDMA SACHET](https://sachet.ndma.gov.in/CapFeed) feeds by state, check public alert status and expiry, and cache responses.                |
+| [/api/news](api/news.ts)       | Match recent [Akashvani](https://www.newsonair.gov.in/) headlines to approximate places and cache for 30 minutes. Pins link to the original story. |
 
 ### Security, privacy and efficiency
 

@@ -14,10 +14,7 @@
     }
   },
   "record": {
-    "hazards": [
-      "flood",
-      "medical"
-    ],
+    "hazards": ["flood", "medical"],
     "summary": "मनेर के दियारा इलाके में बाढ़ के कारण घर चारों तरफ से पानी से घिरा है। घर में 6 लोग फंसे हैं, जिनमें एक गर्भवती महिला को प्रसव पीड़ा हो रही है। केवल नाव से ही पहुँचा जा सकता है।",
     "reporter_relation": "remote",
     "location": {
@@ -30,9 +27,7 @@
     "time_text": "अभी",
     "people": {
       "count_text": "6 लोग",
-      "vulnerable": [
-        "pregnant"
-      ],
+      "vulnerable": ["pregnant"],
       "source": "reported"
     },
     "flags": {
@@ -106,9 +101,7 @@
     "image_observations": [],
     "forwarded_claims": [],
     "already_contacted_authorities": "unknown",
-    "missing": [
-      "authorities_contacted"
-    ],
+    "missing": ["authorities_contacted"],
     "input_language": "hi",
     "original_quote": "मैं दिल्ली से बोल रहा हूँ। अभी मेरी माँ का फ़ोन आया था, वो मनेर के दियारा इलाके में हैं, गाँव के मंदिर के पास वाले घर में। घर के चारों ओर पानी है, सिर्फ़ नाव से ही पहुँचा जा सकता है। मेरी भाभी गर्भवती हैं और उन्हें दर्द शुरू हो गया है। घर में 6 लोग हैं।",
     "map_title": {

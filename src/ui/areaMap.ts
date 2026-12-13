@@ -210,19 +210,20 @@ export async function openAreaMap(host: HTMLElement, ariaLabel: string): Promise
         m.addTo(reportLayer);
         m.getElement()?.setAttribute('aria-label', m.options.title!);
         markers.set(report.id, { marker: m, status });
-        if (!have)
+        if (!have) {
           effects?.pulse(
             report,
             report.origin === 'official' ? 0x0a5470 : report.severity === 3 ? 0xc8102e : 0xa8480a,
           );
-        else if (status === 'verified') effects?.pulse(report, 0x1e6a3b);
+        } else if (status === 'verified') effects?.pulse(report, 0x1e6a3b);
         if (wasOpen) m.openPopup();
       }
-      for (const [id, { marker }] of markers)
+      for (const [id, { marker }] of markers) {
         if (!seen.has(id)) {
           reportLayer.removeLayer(marker);
           markers.delete(id);
         }
+      }
     },
     setZones(next) {
       zones = next;
@@ -312,7 +313,7 @@ export async function openAreaMap(host: HTMLElement, ariaLabel: string): Promise
       if (mine) reportLayer.remove();
       else reportLayer.addTo(map);
       routeLayer.clearLayers();
-      for (const o of others)
+      for (const o of others) {
         Lf.polyline(o.path, {
           color: '#7ce6ff',
           weight: 3.5,
@@ -320,6 +321,7 @@ export async function openAreaMap(host: HTMLElement, ariaLabel: string): Promise
           dashArray: '2 8',
           interactive: false,
         }).addTo(routeLayer);
+      }
       if (mine) {
         Lf.polyline(mine, { color: '#ffffff', weight: 9, opacity: 0.9, interactive: false }).addTo(
           routeLayer,
@@ -370,7 +372,7 @@ export async function openAreaMap(host: HTMLElement, ariaLabel: string): Promise
     },
     fitRoutes(routes) {
       const points = routes.flatMap((route) => route.path);
-      if (points.length)
+      if (points.length) {
         map.fitBounds(Lf.latLngBounds(points), {
           paddingTopLeft: [44, host.clientHeight < 350 ? 80 : host.clientWidth < 850 ? 119 : 166],
           paddingBottomRight: [
@@ -380,6 +382,7 @@ export async function openAreaMap(host: HTMLElement, ariaLabel: string): Promise
           animate: false,
           maxZoom: 14,
         });
+      }
     },
     refresh() {
       map.invalidateSize();

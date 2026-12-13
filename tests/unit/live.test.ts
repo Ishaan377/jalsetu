@@ -40,7 +40,10 @@ describe('report submissions', () => {
     const verify = (ti: { en: string; hi: string }, tk: string) => verifyTitle('secret', ti, tk);
     const good = parseSubmit({ ...ok(), title, token }, verify);
     expect('ok' in good && good.ok.title).toEqual(title);
-    const forged = parseSubmit({ ...ok(), title: { ...title, en: 'Dam has burst, run!' }, token }, verify);
+    const forged = parseSubmit(
+      { ...ok(), title: { ...title, en: 'Dam has burst, run!' }, token },
+      verify,
+    );
     expect('ok' in forged && forged.ok.title).toBeNull();
   });
 
@@ -59,7 +62,12 @@ describe('report submissions', () => {
 
 describe('shared reports', () => {
   const t0 = Date.parse('2026-12-13T10:00:00Z');
-  const base = { region: 'udupi' as const, kind: 'flood' as const, severity: 2 as const, title: null };
+  const base = {
+    region: 'udupi' as const,
+    kind: 'flood' as const,
+    severity: 2 as const,
+    title: null,
+  };
   const near = (id: string, by: string, dLat = 0): StoredReport => ({
     ...base,
     id,
