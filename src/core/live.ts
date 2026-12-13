@@ -70,27 +70,26 @@ export type SubmitError = 'bad_request' | 'outside_area';
 
 const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 
-/** Checks a submitted report. Returns the clean value or the reason it is refused. */
-export function parseSubmit(
-  body: unknown,
-  checkTitle?: TitleCheck,
-): { ok: LiveSubmit; region: RegionId } | { error: SubmitError } {
-  if (typeof body !== 'object' || body === null || Array.isArray(body)) {
-    return { error: 'bad_request' };
-  }
-  const b = body as Record<string, unknown>;
-  if (!finite(b.lat) || !finite(b.lng) || Math.abs(b.lat) > 90 || Math.abs(b.lng) > 180) {
-    return { error: 'bad_request' };
-  }
-  if (!KINDS.includes(b.kind as ReportKind)) return { error: 'bad_request' };
-  if (b.severity !== 1 && b.severity !== 2 && b.severity !== 3) return { error: 'bad_request' };
-  if (typeof b.device !== 'string' || !/^[A-Za-z0-9-]{8,64}$/.test(b.device)) {
-    return { error: 'bad_request' };
-  }
-  // Free text is never kept: only a stamped Gemini title or a fixed answer reaches other people.
-  let title: Bi | null = null;
+const isRecord = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v);
+
+const validCoords = (
+  b: Record<string, unknown>,
+): b is Record<string, unknown> & { lat: number; lng: number } =>
+  finite(b.lat) && finite(b.lng) && Math.abs(b.lat) <= 90 && Math.abs(b.lng) <= 180;
+
+const validDevice = (v: unknown): v is string =>
+  typeof v === 'string' && /^[A-Za-z0-9-]{8,64}$/.test(v);
+
+const validSeverity = (v: unknown): v is 1 | 2 | 3 => v === 1 || v === 2 || v === 3;
+
+/**
+ * The only titles another person may see: a Gemini title carrying a valid stamp,
+ * or one of the fixed preset titles. Free text is never kept.
+ */
+function acceptedTitle(b: Record<string, unknown>, checkTitle?: TitleCheck): Bi | null {
   const t = b.title as Partial<Bi> | undefined;
-  if (
+  const stamped =
     checkTitle &&
     t &&
     typeof t.en === 'string' &&
@@ -98,23 +97,26 @@ export function parseSubmit(
     t.en.length <= MAX_TITLE &&
     t.hi.length <= MAX_TITLE &&
     typeof b.token === 'string' &&
-    checkTitle({ en: t.en, hi: t.hi }, b.token)
-  ) {
-    title = { en: t.en.trim(), hi: t.hi.trim() };
-  } else if (b.preset === 'water' || b.preset === 'help') title = PRESET_TITLES[b.preset]!;
-  const region = regionAt(b.lat, b.lng);
+    checkTitle({ en: t.en, hi: t.hi }, b.token);
+  if (stamped) return { en: t.en!.trim(), hi: t.hi!.trim() };
+  if (b.preset === 'water' || b.preset === 'help') return PRESET_TITLES[b.preset]!;
+  return null;
+}
+
+/** Checks a submitted report. Returns the clean value or the reason it is refused. */
+export function parseSubmit(
+  body: unknown,
+  checkTitle?: TitleCheck,
+): { ok: LiveSubmit; region: RegionId } | { error: SubmitError } {
+  if (!isRecord(body) || !validCoords(body)) return { error: 'bad_request' };
+  const { lat, lng, kind, severity, device } = body;
+  if (!KINDS.includes(kind as ReportKind) || !validSeverity(severity) || !validDevice(device)) {
+    return { error: 'bad_request' };
+  }
+  const title = acceptedTitle(body, checkTitle);
+  const region = regionAt(lat, lng);
   if (!region) return { error: 'outside_area' };
-  return {
-    ok: {
-      lat: b.lat,
-      lng: b.lng,
-      kind: b.kind as ReportKind,
-      severity: b.severity,
-      title,
-      device: b.device,
-    },
-    region,
-  };
+  return { ok: { lat, lng, kind: kind as ReportKind, severity, title, device }, region };
 }
 
 export function asMapReport(r: StoredReport): MapReport {

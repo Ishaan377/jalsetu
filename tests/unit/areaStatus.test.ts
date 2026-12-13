@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { feedStatusKey, rainFact, rainFigure, reportHeadingKey } from '../../src/core/areaStatus.js';
+import {
+  feedStatusKey,
+  rainFact,
+  rainFigure,
+  reportHeadingKey,
+} from '../../src/core/areaStatus.js';
 
 describe('reportHeadingKey', () => {
   it('says there is no data when the live feed cannot speak for this point', () => {

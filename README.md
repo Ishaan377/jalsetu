@@ -94,7 +94,7 @@ npm run check
 npm run test:e2e -- --workers=3
 ```
 
-The first command runs lint, [203 unit tests](tests/unit), TypeScript checks, the production build and load checks for all four functions. The [23 browser tests](tests/e2e) cover English and Hindi, offline reloads, map controls, GPS, simulation, privacy and axe accessibility checks. Local tests use Edge. [CI](.github/workflows/ci.yml) installs Chromium and runs on pushes to main.
+The first command checks formatting (Prettier), runs strict lint, [209 unit tests](tests/unit) with a coverage gate (85% statements and lines, 80% branches on `src/core` and `src/server`; currently about 92%), TypeScript strict checks, the production build and load checks for all four functions. The [23 browser tests](tests/e2e) cover English and Hindi, offline reloads, map controls, GPS, simulation, privacy and axe accessibility checks. Local tests use Edge. [CI](.github/workflows/ci.yml) installs Chromium and runs on pushes to main.
 
 ## Credits
 
