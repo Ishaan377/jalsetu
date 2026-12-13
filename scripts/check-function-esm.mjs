@@ -4,12 +4,14 @@
  * Usage: node scripts/check-function-esm.mjs
  */
 import { execSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-// Inside the project so bare imports (zod, @google/genai) resolve from node_modules.
-const out = mkdtempSync(join(process.cwd(), '.superpowers', 'fn-'));
+// Inside node_modules so bare imports (zod, @google/genai) resolve; exists locally and in CI.
+const cache = join(process.cwd(), 'node_modules', '.cache');
+mkdirSync(cache, { recursive: true });
+const out = mkdtempSync(join(cache, 'jalsetu-fn-'));
 try {
   execSync(
     `npx tsc --ignoreConfig api/analyze.ts --outDir "${out}" --rootDir . --module esnext --target es2022 --moduleResolution bundler --skipLibCheck --resolveJsonModule --esModuleInterop`,
