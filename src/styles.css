@@ -75,8 +75,8 @@
   --s7: 3rem;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --font:
-    'Instrument Sans', 'Mukta', system-ui, -apple-system, 'Segoe UI', Roboto,
-    'Noto Sans Devanagari', sans-serif;
+    'Instrument Sans', 'Mukta', system-ui, -apple-system, 'Segoe UI', 'Noto Sans Devanagari',
+    sans-serif;
   color-scheme: light;
   accent-color: var(--accent);
 }
