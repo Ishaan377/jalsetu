@@ -13,7 +13,7 @@ You type, speak or screenshot what's happening, in Hindi, English or Hinglish. J
 🔹 writes what to say on the call, and a report ready for WhatsApp or SMS
 🔹 still works as a checklist when there's no internet or the AI is busy
 
-Built with the Gemini API, TypeScript, Vercel, Google Maps links and OpenStreetMap. 160 unit tests + browser and accessibility tests.
+Built with the Gemini API, TypeScript, Vercel, Google Maps links and OpenStreetMap. 203 unit tests and 23 browser tests, including accessibility checks.
 
 🔗 Try it: https://jalsetu-delta-five.vercel.app
 💻 Code: https://github.com/Ishaan377/jalsetu

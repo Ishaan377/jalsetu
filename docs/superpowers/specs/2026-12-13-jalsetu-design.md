@@ -116,7 +116,7 @@ push notifications, native app.
 - Public GitHub repo under github.com/Ishaan377, **only branch `main`**, **< 10 MB** (target < 2 MB):
   no `node_modules`, no `dist`, ≤ 6 compressed screenshots (≤ 200 KB each), demo video hosted
   outside the repo (YouTube/Drive link). Size checked before every push.
-- Max 3 submission attempts; none used until the final checklist passes.
+- Maximum 2 submission attempts. Check the submission checklist before using one.
 - Gemini: free-tier key; model via `GEMINI_MODEL` env (candidates from docs checked 2026-12-13:
   `gemini-3.5-flash-lite`, `gemini-3.8-flash`, `gemini-4-hydrogen`), fallback via
   `GEMINI_FALLBACK_MODEL`. Inline request ≤ 20 MB; image jpeg/png/webp; audio webm/ogg/mp3/m4a etc.

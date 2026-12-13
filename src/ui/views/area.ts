@@ -930,6 +930,7 @@ export function createAreaTab(ctx: AreaContext) {
     const focus = el.contains(document.activeElement) ? captureFocus() : null;
     el.classList.toggle('simulation', sim);
     el.classList.toggle('paused', sim && paused);
+    el.classList.toggle('showing-route', sim && routes.length > 0);
     const controls = h(
       'div',
       { class: 'map-tools' },

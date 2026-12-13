@@ -3125,3 +3125,13 @@ html.drawer-open {
     height: 380px;
   }
 }
+
+/* Route playback hides the incident pins and their keys at the wider zoom. */
+.showing-route .legend li:has(.rb) {
+  display: none;
+}
+@media (max-width: 850px) {
+  .showing-route .sim-caption {
+    bottom: 56px;
+  }
+}

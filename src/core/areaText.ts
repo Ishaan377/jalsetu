@@ -50,7 +50,7 @@ const en = {
   sentFailed: 'Saved on this device. Retry sending in My reports.',
   simOnly: 'All places and notices in this exercise are fictional.',
   checkArea: 'Check the map centre or follow your location.',
-  alertCount: '{n} active alerts · {area}',
+  alertCount: 'Active alerts in {area} · {n}',
   mapReportHint: 'Applies to the map centre. Pan to change the point.',
   simFrom: 'Sample district notice',
   openReports: 'View my reports',

@@ -3,6 +3,7 @@
  * on top for the effects (rippling danger zones, the pop when a report lands, rain, and other
  * people moving to safe spots). Loaded only when the tab opens.
  */
+import type { createEffects as EffectsFactory } from './areaEffects.js';
 import type * as LeafletNS from 'leaflet';
 import type { MapReport, RouteAssignment, SafeSpot, Status, Zone } from '../core/area.js';
 
@@ -40,39 +41,9 @@ export interface AreaMap {
 const PATNA = { lat: 25.5941, lng: 85.1376 };
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const zoneVert = /* glsl */ `
-  varying vec2 vUv;
-  void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
-`;
-// Soft red disc with slow rings drifting outwards; calm, never flashing.
-const zoneFrag = /* glsl */ `
-  uniform float uTime; uniform float uAppear; uniform float uSev;
-  varying vec2 vUv;
-  void main() {
-    float r = length(vUv * 2.0 - 1.0);
-    if (r > 1.0) discard;
-    float edge = smoothstep(1.0, 0.82, r);
-    float rings = 0.5 + 0.5 * sin((r * 5.0 - uTime * 0.35) * 6.2831);
-    float wobble = 0.5 + 0.5 * sin(atan(vUv.y - 0.5, vUv.x - 0.5) * 6.0 + uTime * 0.6);
-    float a = (0.16 + 0.06 * uSev) * edge + 0.10 * rings * edge * (0.7 + 0.3 * wobble);
-    a += 0.22 * smoothstep(0.9, 0.97, r) * smoothstep(1.0, 0.97, r);
-    gl_FragColor = vec4(0.78, 0.09, 0.12, a * uAppear);
-  }
-`;
-const pulseFrag = /* glsl */ `
-  uniform float uT; uniform vec3 uColor;
-  varying vec2 vUv;
-  void main() {
-    float r = length(vUv * 2.0 - 1.0);
-    float ring = smoothstep(uT - 0.18, uT, r) * smoothstep(uT + 0.04, uT, r);
-    gl_FragColor = vec4(uColor, ring * (1.0 - uT) * 0.9);
-  }
-`;
-
 export async function openAreaMap(host: HTMLElement, ariaLabel: string): Promise<AreaMap> {
-  const [{ default: Lf }, THREE] = await Promise.all([
+  const [{ default: Lf }] = await Promise.all([
     import('leaflet') as Promise<{ default: L }>,
-    import('./three-lite.js'),
     import('leaflet/dist/leaflet.css'),
   ]);
   host.setAttribute('aria-label', ariaLabel);
@@ -100,91 +71,44 @@ export async function openAreaMap(host: HTMLElement, ariaLabel: string): Promise
   base.on('load', () => {
     host.classList.toggle('tiles-missing', !host.querySelector('.leaflet-tile-loaded'));
   });
-  // ---------- three.js layer ----------
-  const pane = map.createPane('fx');
-  pane.style.zIndex = '450';
-  pane.style.pointerEvents = 'none';
-  let renderer: InstanceType<typeof THREE.WebGLRenderer> | null = null;
-  try {
-    renderer = new THREE.WebGLRenderer({
-      alpha: true,
-      antialias: true,
-      powerPreference: 'low-power',
-    });
-  } catch {
-    renderer = null; // no WebGL: the map still works, just without effects
-  }
-  const canvas = renderer?.domElement;
-  if (canvas) {
-    canvas.className = 'fx-canvas';
-    canvas.setAttribute('aria-hidden', 'true');
-    pane.append(canvas);
-    renderer!.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  }
-  const scene = new THREE.Scene();
-  const camera = new THREE.OrthographicCamera(0, 1, 0, 1, -10, 10);
-  const unitPlane = new THREE.PlaneGeometry(2, 2);
+  // Keep the map usable on a slow connection or a device without WebGL.
+  const staticZones = Lf.layerGroup().addTo(map);
+  let effects: ReturnType<typeof EffectsFactory> | undefined;
+  let started = false;
+  let destroyed = false;
+  let zones: Zone[] = [];
+  let rain = 0;
+  let neighbours: RouteAssignment[] = [];
+  let paused = false;
+  let walkFrame = 0;
+  let resumeWalk: (() => void) | undefined;
+  const observer = new ResizeObserver(() => {
+    if (host.clientWidth && host.clientHeight) map.invalidateSize({ pan: false });
+  });
+  observer.observe(host);
 
-  const zoneMeshes = new Map<
-    string,
-    {
-      mesh: InstanceType<typeof THREE.Mesh>;
-      zone: Zone;
-      born: number;
-      mat: InstanceType<typeof THREE.ShaderMaterial>;
+  async function loadEffects() {
+    if (started || reduced() || destroyed) return;
+    started = true;
+    try {
+      const { createEffects } = await import('./areaEffects.js');
+      if (destroyed || !(rain || zones.length || neighbours.length)) {
+        started = false;
+        return;
+      }
+      effects = createEffects(host, map, Lf, along);
+      effects.pause(paused);
+      effects.setZones(zones);
+      effects.setRain(rain);
+      effects.setRoutes(neighbours);
+      staticZones.clearLayers();
+    } catch {
+      // Keep the Leaflet zones when the optional chunk or WebGL is unavailable.
+      effects?.destroy();
+      effects = undefined;
     }
-  >();
-  const pulses: {
-    mesh: InstanceType<typeof THREE.Mesh>;
-    at: LatLng;
-    born: number;
-    mat: InstanceType<typeof THREE.ShaderMaterial>;
-  }[] = [];
-
-  // Rain: short streaks in screen space.
-  const DROPS = 260;
-  const rainPos = new Float32Array(DROPS * 6);
-  const rainSeed = new Float32Array(DROPS * 3);
-  for (let i = 0; i < DROPS; i++)
-    rainSeed.set([Math.random(), Math.random(), 0.6 + Math.random() * 0.8], i * 3);
-  const rainGeom = new THREE.BufferGeometry();
-  rainGeom.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
-  const rainMat = new THREE.LineBasicMaterial({ color: 0xabddfb, transparent: true, opacity: 0 });
-  const rain = new THREE.LineSegments(rainGeom, rainMat);
-  scene.add(rain);
-  let rainLevel = 0;
-
-  // Other people walking.
-  const dotGeom = new THREE.CircleGeometry(5, 20);
-  const dotMat = new THREE.MeshBasicMaterial({ color: 0x0db4d2 });
-  const ringGeom = new THREE.RingGeometry(5, 7, 20);
-  const ringMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-  let walkers: {
-    dot: InstanceType<typeof THREE.Group>;
-    path: [number, number][];
-    progress: number;
-  }[] = [];
-
-  let w = 1,
-    hgt = 1;
-  function resize() {
-    const size = map.getSize();
-    w = size.x;
-    hgt = size.y;
-    if (!renderer) return;
-    renderer.setSize(w, hgt, true);
-    camera.right = w;
-    camera.bottom = hgt;
-    camera.updateProjectionMatrix();
   }
-  resize();
 
-  const px = (p: LatLng) => map.latLngToContainerPoint([p.lat, p.lng]);
-  const metresToPx = (p: LatLng, m: number) => {
-    const a = px(p);
-    const b = px({ lat: p.lat + m / 110570, lng: p.lng });
-    return Math.abs(a.y - b.y);
-  };
   function along(path: [number, number][], t: number): LatLng {
     if (path.length === 1) return { lat: path[0]![0], lng: path[0]![1] };
     const seg = Math.min(path.length - 2, Math.floor(t * (path.length - 1)));
@@ -192,102 +116,6 @@ export async function openAreaMap(host: HTMLElement, ariaLabel: string): Promise
     const a = path[seg]!,
       b = path[seg + 1]!;
     return { lat: a[0] + (b[0] - a[0]) * f, lng: a[1] + (b[1] - a[1]) * f };
-  }
-
-  let zooming = false;
-  map.on('zoomstart', () => {
-    zooming = true;
-    if (canvas) canvas.style.opacity = '0';
-  });
-  map.on('zoomend', () => {
-    zooming = false;
-    if (canvas) canvas.style.opacity = '1';
-  });
-  map.on('resize', resize);
-
-  let raf = 0;
-  let paused = false;
-  let walkFrame = 0;
-  let blank = true;
-  const observer = new ResizeObserver(() => {
-    if (host.clientWidth && host.clientHeight) map.invalidateSize({ pan: false });
-  });
-  observer.observe(host);
-  const t0 = performance.now();
-  function frame(now: number) {
-    raf = requestAnimationFrame(frame);
-    if (!renderer || document.hidden || zooming || !host.isConnected) return;
-    if (!zoneMeshes.size && !pulses.length && !rainLevel && !walkers.length) {
-      if (!blank) renderer.clear();
-      blank = true;
-      return;
-    }
-    blank = false;
-    const still = reduced() || paused;
-    const time = still ? 2 : (now - t0) / 1000;
-    Lf.DomUtil.setPosition(canvas!, map.containerPointToLayerPoint([0, 0]));
-    for (const { mesh, zone, born, mat } of zoneMeshes.values()) {
-      const c = px(zone);
-      const r = metresToPx(zone, zone.radiusM);
-      const appear = still ? 1 : Math.min(1, (now - born) / 1200);
-      const eased = 1 - Math.pow(1 - appear, 3);
-      mesh.position.set(c.x, c.y, 0);
-      mesh.scale.set(r * (0.6 + 0.4 * eased), r * (0.6 + 0.4 * eased), 1);
-      mat.uniforms.uTime!.value = time;
-      mat.uniforms.uAppear!.value = eased;
-    }
-    for (let i = pulses.length - 1; i >= 0; i--) {
-      const p = pulses[i]!;
-      const t = (now - p.born) / 1400;
-      if (t >= 1 || still) {
-        scene.remove(p.mesh);
-        p.mat.dispose();
-        pulses.splice(i, 1);
-        continue;
-      }
-      const c = px(p.at);
-      p.mesh.position.set(c.x, c.y, 1);
-      p.mesh.scale.set(46, 46, 1);
-      p.mat.uniforms.uT!.value = t;
-    }
-    // rain
-    const level = still ? 0 : rainLevel;
-    rainMat.opacity = 0.35 * level;
-    rain.visible = level > 0.01;
-    if (rain.visible) {
-      const count = Math.floor(DROPS * level);
-      for (let i = 0; i < DROPS; i++) {
-        const sx = rainSeed[i * 3]!,
-          sy = rainSeed[i * 3 + 1]!,
-          sp = rainSeed[i * 3 + 2]!;
-        const y = ((sy * hgt + time * 420 * sp) % (hgt + 40)) - 20;
-        const x = (sx * (w + 60) - 30 + y * 0.18) % (w + 60);
-        const len = i < count ? 12 * sp : 0;
-        rainPos.set([x, y, 2, x - len * 0.18, y - len, 2], i * 6);
-      }
-      rainGeom.attributes.position!.needsUpdate = true;
-    }
-    for (const wk of walkers) {
-      const p = px(along(wk.path, wk.progress));
-      wk.dot.position.set(p.x, p.y, 3);
-    }
-    renderer.render(scene, camera);
-  }
-  raf = requestAnimationFrame(frame);
-
-  function pulse(at: LatLng, color: number) {
-    if (!renderer || reduced()) return;
-    const mat = new THREE.ShaderMaterial({
-      vertexShader: zoneVert,
-      fragmentShader: pulseFrag,
-      uniforms: { uT: { value: 0 }, uColor: { value: new THREE.Color(color) } },
-      transparent: true,
-      depthTest: false,
-      side: THREE.DoubleSide,
-    });
-    const mesh = new THREE.Mesh(unitPlane, mat);
-    scene.add(mesh);
-    pulses.push({ mesh, at, born: performance.now(), mat });
   }
 
   // ---------- Leaflet layers ----------
@@ -357,7 +185,11 @@ export async function openAreaMap(host: HTMLElement, ariaLabel: string): Promise
       map.on('moveend', () => moved(map.getCenter(), map.getZoom()));
     },
     pause(value) {
+      if (paused === value) return;
       paused = value;
+      if (paused) cancelAnimationFrame(walkFrame);
+      else resumeWalk?.();
+      effects?.pause(paused);
     },
     setReports(items, content) {
       const seen = new Set<string>();
@@ -379,11 +211,11 @@ export async function openAreaMap(host: HTMLElement, ariaLabel: string): Promise
         m.getElement()?.setAttribute('aria-label', m.options.title!);
         markers.set(report.id, { marker: m, status });
         if (!have)
-          pulse(
+          effects?.pulse(
             report,
             report.origin === 'official' ? 0x0a5470 : report.severity === 3 ? 0xc8102e : 0xa8480a,
           );
-        else if (status === 'verified') pulse(report, 0x1e6a3b);
+        else if (status === 'verified') effects?.pulse(report, 0x1e6a3b);
         if (wasOpen) m.openPopup();
       }
       for (const [id, { marker }] of markers)
@@ -392,59 +224,24 @@ export async function openAreaMap(host: HTMLElement, ariaLabel: string): Promise
           markers.delete(id);
         }
     },
-    setZones(zones) {
-      const ids = new Set(zones.map((z) => z.id));
-      // A zone that grew keeps its mesh: match by shared reports.
-      for (const [id, entry] of zoneMeshes) {
-        if (ids.has(id)) continue;
-        const next = zones.find(
-          (z) => z.reportIds.some((r) => entry.zone.reportIds.includes(r)) && !zoneMeshes.has(z.id),
-        );
-        zoneMeshes.delete(id);
-        if (next) {
-          entry.zone = next;
-          zoneMeshes.set(next.id, entry);
-        } else {
-          scene.remove(entry.mesh);
-          entry.mat.dispose();
-        }
+    setZones(next) {
+      zones = next;
+      if (effects) {
+        effects.setZones(zones);
+        return;
       }
+      staticZones.clearLayers();
       for (const z of zones) {
-        const have = zoneMeshes.get(z.id);
-        if (have) {
-          have.zone = z;
-          have.mat.uniforms.uSev!.value = z.severity / 3;
-          continue;
-        }
-        const mat = new THREE.ShaderMaterial({
-          vertexShader: zoneVert,
-          fragmentShader: zoneFrag,
-          uniforms: { uTime: { value: 0 }, uAppear: { value: 0 }, uSev: { value: z.severity / 3 } },
-          transparent: true,
-          depthTest: false,
-          side: THREE.DoubleSide,
-        });
-        const mesh = new THREE.Mesh(unitPlane, mat);
-        mesh.renderOrder = -1;
-        scene.add(mesh);
-        zoneMeshes.set(z.id, { mesh, zone: z, born: performance.now(), mat });
+        Lf.circle([z.lat, z.lng], {
+          className: 'static-zone',
+          radius: z.radiusM,
+          color: '#a3131c',
+          weight: 1.5,
+          fillOpacity: 0.25,
+          interactive: false,
+        }).addTo(staticZones);
       }
-      if (!renderer) {
-        // Without WebGL, draw plain circles so the zones are still visible.
-        routeLayer.eachLayer(
-          (l) => (l as LeafletNS.Path & { _zone?: boolean })._zone && routeLayer.removeLayer(l),
-        );
-        for (const z of zones) {
-          const c = Lf.circle([z.lat, z.lng], {
-            radius: z.radiusM,
-            color: '#a3131c',
-            weight: 1,
-            fillOpacity: 0.18,
-          }) as LeafletNS.Circle & { _zone?: boolean };
-          c._zone = true;
-          c.addTo(routeLayer);
-        }
-      }
+      if (zones.length) void loadEffects();
     },
     setSpots(spots, label) {
       spotLayer.clearLayers();
@@ -506,12 +303,15 @@ export async function openAreaMap(host: HTMLElement, ariaLabel: string): Promise
           alt: label,
           zIndexOffset: 1000,
         }).addTo(map);
-      } else if (!walkFrame) you.setLatLng([p.lat, p.lng]);
+      } else if (!resumeWalk) you.setLatLng([p.lat, p.lng]);
       you.getElement()?.setAttribute('title', label);
     },
     setRoutes(mine, others) {
       api.cancelWalk();
-      routeLayer.eachLayer((l) => !(l as { _zone?: boolean })._zone && routeLayer.removeLayer(l));
+      // Keep close-together incident pins from covering the example path at route zoom.
+      if (mine) reportLayer.remove();
+      else reportLayer.addTo(map);
+      routeLayer.clearLayers();
       for (const o of others)
         Lf.polyline(o.path, {
           color: '#7ce6ff',
@@ -532,36 +332,38 @@ export async function openAreaMap(host: HTMLElement, ariaLabel: string): Promise
           interactive: false,
         }).addTo(routeLayer);
       }
-      for (const wk of walkers) scene.remove(wk.dot);
-      walkers = others.map((o) => {
-        const g = new THREE.Group();
-        g.add(new THREE.Mesh(ringGeom, ringMat), new THREE.Mesh(dotGeom, dotMat));
-        scene.add(g);
-        return { dot: g, path: o.path, progress: 0 };
-      });
+      neighbours = others;
+      effects?.setRoutes(others);
+      if (others.length) void loadEffects();
     },
     cancelWalk() {
       cancelAnimationFrame(walkFrame);
       walkFrame = 0;
+      resumeWalk = undefined;
     },
     walk(mine, ms) {
       api.cancelWalk();
       let elapsed = 0,
         last = performance.now();
       const step = (now: number) => {
-        if (!paused && !document.hidden) elapsed += now - last;
+        if (!document.hidden) elapsed += Math.min(100, now - last);
         last = now;
         const t = reduced() ? 1 : Math.min(1, elapsed / ms);
-        walkers.forEach((wk, i) => {
-          wk.progress = Math.min(1, t * (1 + ((i * 37) % 10) / 45));
-        });
+        effects?.advance(t);
         you?.setLatLng(along(mine, t));
-        walkFrame = t < 1 ? requestAnimationFrame(step) : 0;
+        if (t < 1) walkFrame = requestAnimationFrame(step);
+        else api.cancelWalk();
       };
-      walkFrame = requestAnimationFrame(step);
+      resumeWalk = () => {
+        last = performance.now();
+        walkFrame = requestAnimationFrame(step);
+      };
+      if (!paused) resumeWalk();
     },
     setRain(level) {
-      rainLevel = level;
+      rain = level;
+      effects?.setRain(level);
+      if (level) void loadEffects();
     },
     focus(lat, lng, zoom) {
       map.stop().setView([lat, lng], zoom, { animate: false });
@@ -570,21 +372,24 @@ export async function openAreaMap(host: HTMLElement, ariaLabel: string): Promise
       const points = routes.flatMap((route) => route.path);
       if (points.length)
         map.fitBounds(Lf.latLngBounds(points), {
-          paddingTopLeft: [48, host.clientHeight < 350 ? 65 : 115],
-          paddingBottomRight: [40, host.clientHeight < 350 ? 75 : 165],
+          paddingTopLeft: [44, host.clientHeight < 350 ? 80 : host.clientWidth < 850 ? 119 : 166],
+          paddingBottomRight: [
+            40,
+            host.clientHeight < 350 ? 75 : host.clientWidth < 850 ? 145 : 215,
+          ],
           animate: false,
           maxZoom: 14,
         });
     },
     refresh() {
       map.invalidateSize();
-      resize();
+      effects?.refresh();
     },
     destroy() {
       observer.disconnect();
       api.cancelWalk();
-      cancelAnimationFrame(raf);
-      renderer?.dispose();
+      destroyed = true;
+      effects?.destroy();
       map.remove();
     },
   };

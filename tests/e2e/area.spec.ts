@@ -91,6 +91,8 @@ test('simulation runs from watch through danger to arrival, then restores the re
   await page.getByRole('button', { name: 'Water is rising here' }).click();
   await next();
   await expect(page.locator('.route-mine')).toHaveCount(1);
+  await expect(page.locator('.rpin-wrap')).toHaveCount(0);
+  await expect(page.locator('.spin-wrap').first()).toBeVisible();
   await next();
   await next();
   await expect(page.locator('.area-clear')).toBeVisible();
@@ -188,4 +190,18 @@ test('desktop hover card closes after pointer leaves pin and card', async ({ bro
   await page.mouse.move(2, 2);
   await expect(page.locator('.rcard')).toHaveCount(0);
   await page.close();
+});
+
+test('reduced motion keeps flood zones visible without loading WebGL', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await expect(page.locator('.area-map')).toHaveClass(/leaflet-container/);
+  await expect(page.locator('.fx-canvas')).toHaveCount(0);
+  await page.locator('#run-sim').click();
+  await page.locator('#sim-pause').click();
+  for (let i = 0; i < 6; i++) await page.locator('#sim-next').click();
+  await expect(page.locator('.static-zone').first()).toBeVisible();
+  await expect(page.locator('.fx-canvas')).toHaveCount(0);
+  await page.locator('#sim-end').click();
+  await expect(page.locator('.static-zone')).toHaveCount(0);
 });

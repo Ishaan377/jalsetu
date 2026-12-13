@@ -19,7 +19,7 @@ Gemini only extracts facts and tags where each came from (said, forwarded, seen 
 Floods, waterlogging, live wires, road accidents, medical emergencies, fire, missing people, food shortages. Used one-handed, in a hurry, sometimes by someone with low literacy (read-aloud), sometimes far from the scene. Shared mostly over WhatsApp and SMS.
 
 ## Capabilities and Constraints
-Single page, no accounts, nothing stored. Hindi and English UI. Not an official service; urgency is an estimate. No route, rescue-technique or medical-treatment advice. Contacts only from official pages (patna.nic.in), safety steps from IMD guidance.
+Single page, no accounts. Opt-in map submissions use local history and a six-hour Redis window. The map covers India, with local helplines for Patna. Hindi and English UI. Not an official service; urgency is an estimate. Illustrative routes appear only in simulation. No live navigation, rescue techniques or treatment advice. Contacts only from official pages (patna.nic.in), safety steps from IMD guidance.
 
 ## Evidence on Hand
 Official Patna helpline list (patna.nic.in), IMD "Floods: Dos and Don'ts". No testimonials, partner logos or usage statistics exist; do not invent them.

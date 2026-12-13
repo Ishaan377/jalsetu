@@ -127,7 +127,10 @@ function serviceWorker(): Plugin {
     enforce: 'post',
     generateBundle(_options, bundle) {
       const assets = Object.keys(bundle)
-        .filter((f) => !f.endsWith('.map') && f !== 'index.html')
+        // Optional WebGL effects fall back to static zones offline.
+        .filter(
+          (f) => !f.endsWith('.map') && f !== 'index.html' && !f.startsWith('assets/areaEffects-'),
+        )
         .map((f) => '/' + f);
       assets.push(
         '/favicon.svg',
