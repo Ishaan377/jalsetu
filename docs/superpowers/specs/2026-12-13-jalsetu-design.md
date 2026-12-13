@@ -17,6 +17,7 @@ insights and actions, and acts as a bridge to verified help. It must not fabrica
 contacts or present unverified AI output as fact.
 
 The user's goal is **to score as high as possible**. Judging (from the user's brief):
+
 - High: **problem alignment**, **code quality**
 - Medium: **security**, **efficiency**
 - Lower but required: **testing**, **accessibility**
@@ -56,6 +57,7 @@ ask locality/block + landmark; handle "I'm not there, my family is".
 ## 3. Users
 
 Anyone in or concerned about **Patna district, Bihar**:
+
 1. **On-site person** — resident, shopkeeper, commuter, school staff — on a cheap Android phone,
    possibly weak network, writing Hindi, English or Hinglish (romanised Hindi), or speaking.
 2. **Remote reporter** — family member outside the district relaying what they were told.
@@ -67,20 +69,21 @@ English per the toggle. The README states this as best-effort, untested at scale
 ## 4. Goals, non-goals, anti-goals
 
 **Goals** (mapped to the challenge's six key features)
-1. *Smart input:* text ≤ 2,000 chars; one photo or screenshot; one voice note ≤ 60 s; all sent to
+
+1. _Smart input:_ text ≤ 2,000 chars; one photo or screenshot; one voice note ≤ 60 s; all sent to
    Gemini in one request. Hinglish accepted.
-2. *AI analysis:* Gemini extracts one structured record (§8): hazards, location text, people,
+2. _AI analysis:_ Gemini extracts one structured record (§8): hazards, location text, people,
    vulnerable groups, danger flags, each tagged with its source: `reported` (first-hand),
    `forwarded` (second-hand / forwarded message), `observed` (photo/audio appears to show), or
    missing. Urgency comes from tested rules (§10) with every reason shown.
-3. *Action planner:* safe steps from a fixed, sourced bilingual library selected by rules; separate
+3. _Action planner:_ safe steps from a fixed, sourced bilingual library selected by rules; separate
    step sets for on-site vs remote reporter; a "what to say on the call" script.
-4. *Resource connection:* contacts only from a hand-verified directory (source URL + dates on
+4. _Resource connection:_ contacts only from a hand-verified directory (source URL + dates on
    every entry); tap-to-call; Google Maps link for the incident location; Google Flood Hub link
    for river floods.
-5. *Smart reporting:* editable report (full + short SMS version), labelled unverified items,
+5. _Smart reporting:_ editable report (full + short SMS version), labelled unverified items,
    Google Maps pin link; share via WhatsApp, SMS, Web Share, copy, download `.txt`.
-6. *Multilingual:* full UI in Hindi and English; output follows the toggle; Hindi/Hinglish input.
+6. _Multilingual:_ full UI in Hindi and English; output follows the toggle; Hindi/Hinglish input.
 7. Up to 4 follow-up questions as tap chips; answers recompute everything locally, instantly.
 8. **Checklist mode (no AI):** the same questions as a form; works offline and when Gemini fails.
 9. **Location:** GPS button, small pin map you can drag, deterministic "inside Patna district"
@@ -95,6 +98,7 @@ live relief-camp status, routing/navigation inside the app, other districts' dir
 push notifications, native app.
 
 **Anti-goals (failure even if it "works")**
+
 - Any phone number, organisation, shelter, capacity, opening status or response time not
   traceable to an official page.
 - Stating water depth, people count, injuries or safety when the evidence doesn't say so.
@@ -128,11 +132,11 @@ push notifications, native app.
 
 ## 6. Approaches
 
-| | Approach | Trade-off | Verdict |
-|---|---|---|---|
-| A | Static site, visitor pastes own Gemini key | Judges without a key see only demo | Rejected (v1, once backend allowed) |
+|       | Approach                                                        | Trade-off                                                      | Verdict                                |
+| ----- | --------------------------------------------------------------- | -------------------------------------------------------------- | -------------------------------------- |
+| A     | Static site, visitor pastes own Gemini key                      | Judges without a key see only demo                             | Rejected (v1, once backend allowed)    |
 | **B** | **Static Vite + TS site + one Vercel Function holding the key** | **Live Gemini for judges, key never in browser, tiny backend** | **Chosen (user confirmed backend OK)** |
-| C | Key in frontend, referrer-restricted | Key readable; restriction spoofable | Rejected (security) |
+| C     | Key in frontend, referrer-restricted                            | Key readable; restriction spoofable                            | Rejected (security)                    |
 
 Map options considered: Google Maps JS/Embed (needs billing account → rejected), Maps grounding
 via Gemini (paid tier → rejected), **Leaflet + OSM for the pin + Google Maps URLs for open/share
@@ -236,20 +240,21 @@ unsupported-model errors. Quota (429) → friendly message offering checklist mo
 One table row per HazardType: `label {en,hi}`, `question_priority[]`, `step_ids[]`,
 `contact_tags[]`, `flood_hub_link: bool`. Example rows:
 
-| Hazard | Extra questions (after immediate danger, location) | Contact tags |
-|---|---|---|
-| flood | access_route, people_count, medical_need | emergency, disaster_control, district_control |
-| waterlogging | immediate_danger (wires), access_route | emergency, municipal, electricity |
-| road_accident | medical_need, people_count | emergency, police, health |
-| medical | medical_need, access_route | emergency, health |
-| fire | people_count | emergency, fire |
-| electrical | — | emergency, electricity |
-| missing_person | last_seen, people (child?) | emergency, police, child (if child) |
-| food_water_shortage | people_count (vulnerable) | food_supply, district_control |
-| public_safety | — | emergency, police, women (if relevant) |
+| Hazard              | Extra questions (after immediate danger, location) | Contact tags                                  |
+| ------------------- | -------------------------------------------------- | --------------------------------------------- |
+| flood               | access_route, people_count, medical_need           | emergency, disaster_control, district_control |
+| waterlogging        | immediate_danger (wires), access_route             | emergency, municipal, electricity             |
+| road_accident       | medical_need, people_count                         | emergency, police, health                     |
+| medical             | medical_need, access_route                         | emergency, health                             |
+| fire                | people_count                                       | emergency, fire                               |
+| electrical          | —                                                  | emergency, electricity                        |
+| missing_person      | last_seen, people (child?)                         | emergency, police, child (if child)           |
+| food_water_shortage | people_count (vulnerable)                          | food_supply, district_control                 |
+| public_safety       | —                                                  | emergency, police, women (if relevant)        |
 
 Tags map to directory entries; `emergency` (112) is always first. Adding a hazard = adding a row
-+ steps + tests.
+
+- steps + tests.
 
 ## 10. Decision rules (deterministic, table-tested)
 
@@ -257,15 +262,16 @@ Tags map to directory entries; `emergency` (112) is always first. Adding a hazar
 each with its source ("you reported", "a forwarded message says", "the photo appears to show",
 "you confirmed").
 
-| Level | Rule (flag = yes unless stated) |
-|---|---|
-| **Critical** | people_trapped · person_in_water · severe_medical · fire_or_smoke · electrical_hazard AND (water_rising/flood/waterlogging or people present) · violence_or_threat · person_missing AND child/vulnerable |
-| **High** | injury_or_illness · vehicle_crash · person_missing (adult) · electrical_hazard alone · water_rising AND people present · access_cut_off AND (people present or vulnerable) · shelter_food_water_need AND vulnerable · building_damage AND people inside unknown/yes |
-| **Moderate** | a hazard is reported with access obstacles, damage or shelter/food need, no higher rule |
-| **Low** | a hazard is reported, nobody at risk stated, no obstacles |
-| **Needs info** | hazards = unclear/other and no danger flag |
+| Level          | Rule (flag = yes unless stated)                                                                                                                                                                                                                                     |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Critical**   | people_trapped · person_in_water · severe_medical · fire_or_smoke · electrical_hazard AND (water_rising/flood/waterlogging or people present) · violence_or_threat · person_missing AND child/vulnerable                                                            |
+| **High**       | injury_or_illness · vehicle_crash · person_missing (adult) · electrical_hazard alone · water_rising AND people present · access_cut_off AND (people present or vulnerable) · shelter_food_water_need AND vulnerable · building_damage AND people inside unknown/yes |
+| **Moderate**   | a hazard is reported with access obstacles, damage or shelter/food need, no higher rule                                                                                                                                                                             |
+| **Low**        | a hazard is reported, nobody at risk stated, no obstacles                                                                                                                                                                                                           |
+| **Needs info** | hazards = unclear/other and no danger flag                                                                                                                                                                                                                          |
 
 Modifiers:
+
 - **Provisional** if any of people_trapped, water_rising, injury_or_illness, severe_medical,
   electrical_hazard, fire_or_smoke is `unknown` for a hazard where it applies; the matching
   question is asked. Unknown never lowers a level.
@@ -280,6 +286,7 @@ button) → hazard-specific from §9 → authorities contacted). Answers are chi
 plus a location text box; applied locally as `confirmed` overrides; everything recomputes instantly.
 
 **Reporter mode** (toggle; defaults to Gemini's `reporter_relation`, user's choice wins):
+
 - On site: steps addressed to "you".
 - Remote: steps become "Tell them: …" + "Call the Patna district control room as well. If you call
   112 from outside Bihar, say clearly that the emergency is in Patna district, Bihar." (No claim
@@ -356,8 +363,8 @@ the README explains why.
   method POST only; same-origin only.
 - No storage; no analytics; logs only status code + duration.
 - `vercel.json` headers: CSP `default-src 'self'; img-src 'self' blob: data:
-  https://tile.openstreetmap.org; connect-src 'self' https://api.open-meteo.com; media-src 'self'
-  blob:; frame-ancestors 'none'`, `X-Content-Type-Options`, `Referrer-Policy: no-referrer`,
+https://tile.openstreetmap.org; connect-src 'self' https://api.open-meteo.com; media-src 'self'
+blob:; frame-ancestors 'none'`, `X-Content-Type-Options`, `Referrer-Policy: no-referrer`,
   `Permissions-Policy: microphone=(self), geolocation=(self), camera=(self)`.
 - Images re-encoded in the browser to ≤ 1,600 px JPEG (strips EXIF/GPS) before upload.
 - Efficiency: no framework, no web fonts, Leaflet lazy-loaded only when the map opens, one Gemini
