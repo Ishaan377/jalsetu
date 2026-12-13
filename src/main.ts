@@ -18,7 +18,7 @@ import type { VoiceHandle } from './ui/media.js';
 import type { PinMap } from './ui/map.js';
 import { canSpeak, onVoicesReady, speak, stopSpeaking } from './ui/speak.js';
 import { createStore, derive, initialState } from './ui/state.js';
-import { renderAnalysing, renderInput } from './ui/views/input.js';
+import { modeControl, renderAnalysing, renderInput } from './ui/views/input.js';
 import { renderContacts } from './ui/views/contacts.js';
 import { renderQuestions } from './ui/views/questions.js';
 import { renderReport } from './ui/views/report.js';
@@ -31,7 +31,8 @@ import {
 
 const store = createStore(initialState());
 const app = document.getElementById('app')!;
-const mapHost = h('div', { class: 'map', id: 'map' });
+const newMapHost = () => h('div', { class: 'map', id: 'map' });
+let mapHost = newMapHost();
 let pinMap: PinMap | null = null;
 let voice: VoiceHandle | null = null;
 let rainKey = '';
@@ -92,10 +93,20 @@ function setFix(fix: GeoFix) {
   void loadRain(fix);
 }
 
-async function locate() {
-  store.set({ locStatus: 'locating' });
+/** Location is opt-in and can be switched off again: off forgets the pin, map and forecast. */
+async function toggleLocation(on: boolean) {
+  if (!on) {
+    pinMap?.destroy();
+    pinMap = null;
+    mapHost = newMapHost();
+    rainKey = '';
+    store.set({ locOn: false, fix: null, locStatus: 'idle', rain: null });
+    return;
+  }
+  store.set({ locOn: true, locStatus: 'locating' });
   const fix = await getFix();
-  if (!fix) return store.set({ locStatus: 'denied' });
+  if (!store.get().locOn) return; // switched off while waiting
+  if (!fix) return store.set({ locOn: false, locStatus: 'denied' });
   setFix(fix);
   pinMap?.setFix(fix);
 }
@@ -182,6 +193,7 @@ function newReport() {
     lang: s.lang,
     online: s.online,
     fix: s.fix,
+    locOn: s.locOn,
     locStatus: s.locStatus,
     rain: s.rain,
   });
@@ -210,33 +222,48 @@ function header() {
   const L = s.lang;
   return h(
     'header',
-    { class: 'top' },
+    { class: 'masthead' },
     h(
       'div',
-      { class: 'brand' },
-      icon('wave', 'logo'),
+      { class: 'masthead-inner' },
       h(
         'div',
-        {},
-        h('strong', {}, t('appName', L)),
-        h('span', { class: 'muted small' }, ' · ', t('tagline', L)),
+        { class: 'brand' },
+        icon('wave', 'logo'),
+        h(
+          'span',
+          { class: 'brand-text' },
+          h('span', { class: 'brand-name', lang: 'en' }, 'JalSetu'),
+          h('span', { class: 'brand-hi', lang: 'hi' }, 'जलसेतु'),
+          h('span', { class: 'brand-sub' }, t('tagline', L)),
+        ),
+      ),
+      h(
+        'div',
+        { class: 'top-actions' },
+        h(
+          'button',
+          {
+            type: 'button',
+            class: 'lang',
+            lang: L === 'en' ? 'hi' : 'en',
+            'aria-label': t('langToggleLabel', L),
+            onClick: () => setLang(L === 'en' ? 'hi' : 'en'),
+          },
+          t('langToggle', L),
+        ),
+        h(
+          'a',
+          { class: 'btn btn-112', href: 'tel:112' },
+          icon('phone'),
+          h('span', {}, t('call112', L)),
+        ),
       ),
     ),
     h(
-      'div',
-      { class: 'top-actions' },
-      h(
-        'button',
-        {
-          type: 'button',
-          class: 'btn-text lang',
-          lang: L === 'en' ? 'hi' : 'en',
-          'aria-label': t('langToggleLabel', L),
-          onClick: () => setLang(L === 'en' ? 'hi' : 'en'),
-        },
-        t('langToggle', L),
-      ),
-      h('a', { class: 'btn btn-112', href: 'tel:112' }, icon('phone'), t('call112', L)),
+      'p',
+      { class: 'notice' },
+      h('span', { class: 'notice-inner' }, icon('alert'), t('notOfficial', L)),
     ),
   );
 }
@@ -247,7 +274,6 @@ function render() {
   const focus = captureFocus();
   const main: (Node | null)[] = [];
 
-  main.push(h('p', { class: 'banner' }, t('notOfficial', L)));
   if (!s.online) main.push(h('p', { class: 'note warn', role: 'status' }, t('offline', L)));
 
   if (s.view === 'analysing') main.push(renderAnalysing(s));
@@ -262,7 +288,7 @@ function render() {
           removePhoto: () => store.set({ image: null }),
           toggleVoice: () => void toggleVoice(),
           removeVoice: () => store.set({ audio: null }),
-          locate: () => void locate(),
+          toggleLocation: (on) => void toggleLocation(on),
           setMode: (mode) => store.set({ mode, modeTouched: true }),
           analyse: () => void runAnalysis(),
           checklist: openChecklist,
@@ -277,32 +303,14 @@ function render() {
     main.push(
       h(
         'div',
-        { class: 'row space result-top' },
+        { class: 'result-top' },
         h(
           'button',
-          { type: 'button', class: 'btn btn-secondary', onClick: newReport },
+          { type: 'button', class: 'back-link', onClick: newReport },
           icon('back'),
           t('newReport', L),
         ),
-        h(
-          'fieldset',
-          { class: 'mode compact' },
-          h('legend', { class: 'visually-hidden' }, t('modeLegend', L)),
-          ...(['on_site', 'remote'] as const).map((m) =>
-            h(
-              'label',
-              { class: `chip-radio${s.mode === m ? ' on' : ''}` },
-              h('input', {
-                id: `mode-r-${m}`,
-                type: 'radio',
-                name: 'mode-r',
-                checked: s.mode === m,
-                onChange: () => store.set({ mode: m, modeTouched: true }),
-              }),
-              m === 'on_site' ? t('modeOnSite', L) : t('modeRemote', L),
-            ),
-          ),
-        ),
+        modeControl(s, (mode) => store.set({ mode, modeTouched: true }), 'mode-r'),
       ),
     );
     if (s.demo)
@@ -341,7 +349,7 @@ function render() {
           clearTimeout(textTimer);
           textTimer = setTimeout(render, 700);
         },
-        locate: () => void locate(),
+        toggleLocation: (on) => void toggleLocation(on),
       }),
     );
     if (s.fix) main.push(h('div', { 'data-slot': 'map', class: 'card map-card' }));

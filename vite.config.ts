@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { defineConfig, loadEnv } from 'vite';
 import type { Plugin } from 'vite';
 
@@ -58,7 +58,7 @@ function serviceWorker(): Plugin {
       const assets = Object.keys(bundle)
         .filter((f) => !f.endsWith('.map') && !/leaflet/i.test(f) && f !== 'index.html')
         .map((f) => '/' + f);
-      assets.push('/favicon.svg');
+      assets.push('/favicon.svg', ...readdirSync('public/fonts').map((f) => `/fonts/${f}`));
       const version = Date.now().toString(36);
       const source = readFileSync('src/sw-template.js', 'utf8')
         .replace('__ASSETS__', JSON.stringify(assets))

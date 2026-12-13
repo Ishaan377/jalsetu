@@ -8,6 +8,7 @@ const PATHS = {
     'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z',
   speaker: 'M4 9h4l5-4v14l-5-4H4z M17 9a4 4 0 0 1 0 6 M19.5 6.5a8 8 0 0 1 0 11',
   back: 'M15 5l-7 7 7 7',
+  arrow: 'M5 12h14 M13 6l6 6-6 6',
   share: 'M12 3v12 M7 8l5-5 5 5 M5 14v6h14v-6',
   copy: 'M9 9h11v11H9z M5 15H4V4h11v1',
   download: 'M12 4v11 M7 10l5 5 5-5 M5 20h14',

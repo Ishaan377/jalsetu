@@ -32,6 +32,7 @@ export interface AppState {
   audio: (Media & { durationMs: number }) | null;
   recordingSeconds: number | null;
   fix: GeoFix | null;
+  locOn: boolean;
   locStatus: 'idle' | 'locating' | 'denied' | 'done';
   base: IncidentRecord | null;
   answers: Answers;
@@ -56,6 +57,7 @@ export function initialState(): AppState {
     audio: null,
     recordingSeconds: null,
     fix: null,
+    locOn: false,
     locStatus: 'idle',
     base: null,
     answers: {},

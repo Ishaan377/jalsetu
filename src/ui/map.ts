@@ -5,6 +5,7 @@ const PATNA = { lat: 25.5941, lng: 85.1376 };
 export interface PinMap {
   setFix(fix: GeoFix): void;
   refresh(): void;
+  destroy(): void;
 }
 
 /** Lazily load Leaflet + OpenStreetMap tiles and show a draggable pin. Loaded only when needed. */
@@ -54,6 +55,9 @@ export async function openMap(
     },
     refresh() {
       map.invalidateSize();
+    },
+    destroy() {
+      map.remove();
     },
   };
 }

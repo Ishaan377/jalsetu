@@ -117,6 +117,9 @@ const en = {
   regenerate: 'Rebuild report',
   moreSteps: 'More safety tips ({n})',
   demoImageAlt: 'Fictional screenshot of a forwarded chat message used in this demo',
+  shareLocation: 'Share my location',
+  shareLocationHint: 'Drops a pin for rescuers. Your exact position is never sent to the AI.',
+  districtLabel: 'Patna district',
 };
 
 export type StringKey = keyof typeof en;
@@ -236,6 +239,9 @@ const hi: Record<StringKey, string> = {
   regenerate: 'रिपोर्ट दोबारा बनाएं',
   moreSteps: 'और सुरक्षा सुझाव ({n})',
   demoImageAlt: 'इस डेमो में इस्तेमाल किया गया फॉरवर्ड चैट संदेश का काल्पनिक स्क्रीनशॉट',
+  shareLocation: 'मेरी लोकेशन शेयर करें',
+  shareLocationHint: 'बचाव दल के लिए पिन लगाता है। आपकी सटीक जगह AI को नहीं भेजी जाती।',
+  districtLabel: 'पटना ज़िला',
 };
 
 export const STRINGS: Record<Lang, Record<StringKey, string>> = { en, hi };

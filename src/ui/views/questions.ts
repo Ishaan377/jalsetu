@@ -12,15 +12,15 @@ import type {
   Vulnerable,
 } from '../../core/types.js';
 import { h } from '../dom.js';
-import { icon } from '../icons.js';
 import type { AppState } from '../state.js';
 import { section } from './common.js';
+import { locationStatus, locationSwitch } from './input.js';
 
 export interface QuestionActions {
   answer(patch: Answers): void;
   /** Typing: store without re-rendering on every key, so focus and taps are never lost. */
   answerText(patch: Answers): void;
-  locate(): void;
+  toggleLocation(on: boolean): void;
 }
 
 function triChips(
@@ -41,11 +41,11 @@ function triChips(
     h('legend', {}, legend),
     h(
       'div',
-      { class: 'chips' },
+      { class: 'seg seg-3' },
       ...opts.map(([v, label]) =>
         h(
           'label',
-          { class: `chip-radio${value === v ? ' on' : ''}` },
+          { class: `seg-option${value === v ? ' on' : ''}` },
           h('input', {
             id: `${name}-${v}`,
             type: 'radio',
@@ -104,12 +104,8 @@ function renderQuestion(q: Question, s: AppState, a: QuestionActions): HTMLEleme
         textField('q-landmark', t('landmarkPlaceholder', L), ans.landmark, (v) =>
           a.answerText({ landmark: v }),
         ),
-        h(
-          'button',
-          { type: 'button', class: 'btn btn-secondary', onClick: a.locate },
-          icon('pin'),
-          t('useLocation', L),
-        ),
+        locationSwitch(s, a.toggleLocation, 'q-loc-switch'),
+        locationStatus(s),
       );
     case 'people':
       return wrap(
@@ -149,11 +145,11 @@ function renderQuestion(q: Question, s: AppState, a: QuestionActions): HTMLEleme
       return wrap(
         h(
           'div',
-          { class: 'chips', role: 'radiogroup', 'aria-label': q.text[L] },
+          { class: 'seg seg-3', role: 'radiogroup', 'aria-label': q.text[L] },
           ...opts.map(([v, label]) =>
             h(
               'label',
-              { class: `chip-radio${ans.access === v ? ' on' : ''}` },
+              { class: `seg-option${ans.access === v ? ' on' : ''}` },
               h('input', {
                 id: `q-access-${v}`,
                 type: 'radio',

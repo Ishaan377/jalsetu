@@ -103,6 +103,23 @@ test('keyboard focus stays on a question after answering it', async ({ page }) =
   ).toBe('q-people_trapped');
 });
 
+test('location is an on/off switch: on pins the spot, off forgets it', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['geolocation']);
+  await context.setGeolocation({ latitude: 25.6197, longitude: 85.146, accuracy: 25 });
+  const sw = page.getByRole('switch', { name: 'Share my location' });
+  await expect(sw).toHaveAttribute('aria-checked', 'false');
+  await sw.click();
+  await expect(sw).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByText(/inside Patna district/)).toBeVisible();
+  await sw.click();
+  await expect(sw).toHaveAttribute('aria-checked', 'false');
+  await expect(page.getByText(/inside Patna district/)).toHaveCount(0);
+  await expect(page.locator('#map')).toHaveCount(0);
+});
+
 test('language toggle switches the page to Hindi', async ({ page }) => {
   await page.getByRole('button', { name: /Hindi/ }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'hi');

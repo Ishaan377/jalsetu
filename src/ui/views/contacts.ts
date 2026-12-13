@@ -35,7 +35,7 @@ export function renderContacts(
             icon('phone'),
             h('span', { class: 'num' }, e.phone),
           ),
-          e.phone_alt ? h('div', { class: 'muted small' }, e.phone_alt) : null,
+          e.phone_alt ? h('div', { class: 'contact-alt' }, e.phone_alt) : null,
           h(
             'div',
             { class: 'provenance small' },
