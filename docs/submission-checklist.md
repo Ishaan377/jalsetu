@@ -5,7 +5,7 @@
 - [ ] Repo **< 10 MB** — `git count-objects -vH` (size-pack)
 - [ ] No secrets committed — `.env.local` ignored; `git log -p | grep -c AIza` → 0
 - [ ] CI is green on `main`
-- [ ] Deployed link works **signed out**, in a private window, on a phone-sized screen
+- [ ] Deployed link (https://jalsetu-delta-five.vercel.app) works **signed out**, in a private window, on a phone-sized screen
 - [ ] Live English report and live Hindi report both return results
 - [ ] Demo 1 (children stuck near school) shows Critical with 112 first
 - [ ] Checklist mode works with network off

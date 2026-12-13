@@ -13,3 +13,6 @@ coverage/
 .impeccable/config.local.json
 gemini key.txt
 *key*.txt
+
+.vercel
+.env*

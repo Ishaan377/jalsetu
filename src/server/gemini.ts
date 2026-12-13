@@ -12,6 +12,7 @@ Rules:
   "forwarded" = it comes from a forwarded or chain message, rumour or hearsay (e.g. a WhatsApp screenshot, "I heard", "people are saying", "a message says");
   "observed" = the photo or audio appears to show it (phrase image_observations as "The photo appears to show …").
 - Flags: use "yes" or "no" ONLY when the report, image or audio clearly says so. If something is not mentioned, its value is "unknown" with source null — never "no". Every "yes" or "no" needs a short evidence quote.
+- Flag meanings: people_trapped = cannot leave by themselves (stuck, on a roof, surrounded by water); person_in_water = someone in water or swept away; severe_medical = unconscious, not breathing, heavy or continuous bleeding, chest pain, seizure, or a woman in labour; injury_or_illness = any other injury or illness; electrical_hazard = live wire, fallen pole or current in water; access_cut_off = cannot be reached by road; shelter_food_water_need = without food, drinking water or shelter.
 - Never estimate water depth, number of people, injuries, identities or safety unless explicitly stated. Use "unknown" or null and list the gap in "missing".
 - hazards: 1–3 values. Use "unclear" if you cannot tell, "other" for an emergency outside the list.
 - reporter_relation: "remote" if the person is relaying what someone elsewhere told them.

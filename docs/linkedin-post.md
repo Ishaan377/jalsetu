@@ -15,8 +15,8 @@ You type, speak or screenshot what's happening, in Hindi, English or Hinglish. J
 
 Built with the Gemini API, TypeScript, Vercel, Google Maps links and OpenStreetMap. 160 unit tests + browser and accessibility tests.
 
-🔗 Try it: <DEPLOYED_LINK>
-💻 Code: <GITHUB_LINK>
+🔗 Try it: https://jalsetu-delta-five.vercel.app
+💻 Code: https://github.com/Ishaan377/jalsetu
 
 It's not an official service — in an emergency, call 112. But I hope it shows how AI can turn chaos into clear, honest next steps.
 

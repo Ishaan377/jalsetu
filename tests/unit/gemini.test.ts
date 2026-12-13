@@ -26,6 +26,7 @@ describe('buildParts', () => {
   test('system instruction keeps unmentioned facts unknown and separates relayed calls from rumours', () => {
     expect(SYSTEM_INSTRUCTION).toMatch(/not mentioned, its value is "unknown"/);
     expect(SYSTEM_INSTRUCTION).toMatch(/relays what someone at the scene told them directly/);
+    expect(SYSTEM_INSTRUCTION).toMatch(/severe_medical = unconscious, not breathing, heavy or continuous bleeding/);
   });
 });
 

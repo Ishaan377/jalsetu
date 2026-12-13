@@ -1,6 +1,6 @@
 # JalSetu · जलसेतु — Patna emergency helper
 
-**Live app:** _added at deploy_ · **Demo video:** _added after upload_ · Built for Hack2Skill **PromptWars**
+**Live app:** https://jalsetu-delta-five.vercel.app · **Demo video:** _added after upload_ · Built for Hack2Skill **PromptWars**
 
 JalSetu ("water bridge") turns a messy emergency report — a typed message in Hindi, English or Hinglish, a photo, a WhatsApp screenshot or a voice note — into a clear picture, a rule-based urgency estimate with its reasons, the few questions that matter, safe next steps, **official** contacts with sources, a script for the phone call, and a report ready to share on WhatsApp or SMS.
 
