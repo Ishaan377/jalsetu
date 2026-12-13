@@ -35,6 +35,7 @@ const mapHost = h('div', { class: 'map', id: 'map' });
 let pinMap: PinMap | null = null;
 let voice: VoiceHandle | null = null;
 let rainKey = '';
+let textTimer: ReturnType<typeof setTimeout> | undefined;
 
 // ---------- actions ----------
 
@@ -292,6 +293,7 @@ function render() {
               'label',
               { class: `chip-radio${s.mode === m ? ' on' : ''}` },
               h('input', {
+                id: `mode-r-${m}`,
                 type: 'radio',
                 name: 'mode-r',
                 checked: s.mode === m,
@@ -334,6 +336,11 @@ function render() {
     main.push(
       renderQuestions(s, d.questions, {
         answer: (patch) => store.set({ answers: { ...store.get().answers, ...patch } }),
+        answerText: (patch) => {
+          store.set({ answers: { ...store.get().answers, ...patch } }, { render: false });
+          clearTimeout(textTimer);
+          textTimer = setTimeout(render, 700);
+        },
         locate: () => void locate(),
       }),
     );

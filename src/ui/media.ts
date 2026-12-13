@@ -1,4 +1,5 @@
 import { LIMITS } from '../core/request.js';
+import { once } from './once.js';
 
 function blobToBase64(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -60,10 +61,11 @@ export async function startVoice(
   const started = Date.now();
   rec.ondataavailable = (e) => e.data.size > 0 && chunks.push(e.data);
   rec.start(1000);
+  const autoStop = once(onAutoStop);
   const tick = setInterval(() => {
     const s = Math.floor((Date.now() - started) / 1000);
     onTick(s);
-    if (s >= LIMITS.audioSeconds) onAutoStop();
+    if (s >= LIMITS.audioSeconds) autoStop();
   }, 500);
   const finish = () => {
     clearInterval(tick);
@@ -72,6 +74,7 @@ export async function startVoice(
   return {
     stop: () =>
       new Promise((resolve, reject) => {
+        clearInterval(tick); // no tick may fire between stop and onstop
         rec.onstop = async () => {
           finish();
           const blob = new Blob(chunks, { type: rec.mimeType || 'audio/webm' });

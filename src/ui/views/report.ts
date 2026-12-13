@@ -90,6 +90,10 @@ export function renderReport(s: AppState, d: Derived, a: ReportActions): HTMLEle
         {
           class: 'btn btn-share wa',
           href: whatsappUrl(full),
+          // Build the link at tap time so edits (e.g. removed private details) are what gets shared.
+          onClick: (e: Event) => {
+            (e.currentTarget as HTMLAnchorElement).href = whatsappUrl(current());
+          },
           target: '_blank',
           rel: 'noopener noreferrer',
         },

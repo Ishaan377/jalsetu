@@ -74,6 +74,35 @@ test('demo 1 (challenge example) shows Critical, 112 first and a Maps link in th
   await expect(page.locator('#report-full')).toHaveValue(/google\.com\/maps\/search\/\?api=1/);
 });
 
+test('WhatsApp shares the edited report, not the original', async ({ page, context }) => {
+  await page.getByRole('button', { name: /checklist instead/i }).click();
+  await page.locator('.hazards label', { hasText: 'Flood' }).click();
+  await page.locator('#report-full').fill('EDITED REPORT without private details');
+  const [popup] = await Promise.all([
+    context.waitForEvent('page'),
+    page.getByRole('link', { name: 'WhatsApp' }).click(),
+  ]);
+  expect(decodeURIComponent(popup.url().replace(/\+/g, ' '))).toContain(
+    'EDITED REPORT without private details',
+  );
+});
+
+test('keyboard focus stays on a question after answering it', async ({ page }) => {
+  await page.getByRole('button', { name: /checklist instead/i }).click();
+  await page.locator('.hazards label', { hasText: 'Flood' }).click();
+  const yes = page
+    .locator('fieldset.tri', { hasText: 'People trapped' })
+    .getByRole('radio', { name: 'Yes' });
+  await yes.focus();
+  await page.keyboard.press('Space');
+  await expect(page.locator('.level')).toHaveText('CRITICAL');
+  expect(
+    await page.evaluate(() =>
+      (document.activeElement as HTMLInputElement | null)?.getAttribute('name'),
+    ),
+  ).toBe('q-people_trapped');
+});
+
 test('language toggle switches the page to Hindi', async ({ page }) => {
   await page.getByRole('button', { name: /Hindi/ }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'hi');

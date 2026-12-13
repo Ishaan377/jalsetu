@@ -171,6 +171,7 @@ export function renderInput(s: AppState, a: InputActions, demos: DemoButton[]): 
           'label',
           { class: 'radio' },
           h('input', {
+            id: `mode-${m}`,
             type: 'radio',
             name: 'mode',
             value: m,

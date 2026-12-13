@@ -122,7 +122,7 @@ Semantic landmarks and headings, every control labelled, `aria-live` status whil
 ## Testing
 
 ```bash
-npm test            # 155 unit tests (Vitest): rules, questions, steps, contacts, call script, report, geo, schema, sanitiser, API handler with mocked Gemini, demos
+npm test            # 160 unit tests (Vitest): rules, questions, steps, contacts, call script, report, geo, schema, sanitiser, API handler with mocked Gemini, demos
 npm run test:e2e    # Playwright on a Pixel 7 viewport: demo, checklist, live updates, AI-busy fallback, Hindi toggle, axe accessibility
 npm run check       # lint + unit tests + type-check + build
 ```

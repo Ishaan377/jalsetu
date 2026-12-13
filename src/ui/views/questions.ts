@@ -18,6 +18,8 @@ import { section } from './common.js';
 
 export interface QuestionActions {
   answer(patch: Answers): void;
+  /** Typing: store without re-rendering on every key, so focus and taps are never lost. */
+  answerText(patch: Answers): void;
   locate(): void;
 }
 
@@ -45,6 +47,7 @@ function triChips(
           'label',
           { class: `chip-radio${value === v ? ' on' : ''}` },
           h('input', {
+            id: `${name}-${v}`,
             type: 'radio',
             name,
             value: v,
@@ -73,7 +76,7 @@ function textField(
       type: 'text',
       value: value ?? '',
       maxlength: 200,
-      onChange: (e: Event) => onChange((e.target as HTMLInputElement).value),
+      onInput: (e: Event) => onChange((e.target as HTMLInputElement).value),
     }),
   );
 }
@@ -96,10 +99,10 @@ function renderQuestion(q: Question, s: AppState, a: QuestionActions): HTMLEleme
     case 'exact_location':
       return wrap(
         textField('q-location', t('locationPlaceholder', L), ans.locationText, (v) =>
-          a.answer({ locationText: v }),
+          a.answerText({ locationText: v }),
         ),
         textField('q-landmark', t('landmarkPlaceholder', L), ans.landmark, (v) =>
-          a.answer({ landmark: v }),
+          a.answerText({ landmark: v }),
         ),
         h(
           'button',
@@ -111,7 +114,7 @@ function renderQuestion(q: Question, s: AppState, a: QuestionActions): HTMLEleme
     case 'people':
       return wrap(
         textField('q-people', t('peoplePlaceholder', L), ans.peopleCount, (v) =>
-          a.answer({ peopleCount: v }),
+          a.answerText({ peopleCount: v }),
         ),
         h(
           'div',
@@ -122,6 +125,7 @@ function renderQuestion(q: Question, s: AppState, a: QuestionActions): HTMLEleme
               'label',
               { class: `chip-radio${on ? ' on' : ''}` },
               h('input', {
+                id: `q-vulnerable-${v}`,
                 type: 'checkbox',
                 checked: on,
                 onChange: () => {
@@ -151,6 +155,7 @@ function renderQuestion(q: Question, s: AppState, a: QuestionActions): HTMLEleme
               'label',
               { class: `chip-radio${ans.access === v ? ' on' : ''}` },
               h('input', {
+                id: `q-access-${v}`,
                 type: 'radio',
                 name: 'q-access',
                 checked: ans.access === v,
@@ -165,7 +170,7 @@ function renderQuestion(q: Question, s: AppState, a: QuestionActions): HTMLEleme
     case 'last_seen':
       return wrap(
         textField('q-lastseen', t('lastSeenPlaceholder', L), ans.lastSeen, (v) =>
-          a.answer({ lastSeen: v }),
+          a.answerText({ lastSeen: v }),
         ),
       );
     case 'authorities_contacted':
@@ -190,6 +195,7 @@ function hazardPicker(s: AppState, a: QuestionActions): HTMLElement {
           'label',
           { class: `chip-radio${chosen.has(hz) ? ' on' : ''}` },
           h('input', {
+            id: `q-hazard-${hz}`,
             type: 'checkbox',
             checked: chosen.has(hz),
             onChange: () => {
