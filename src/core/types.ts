@@ -148,6 +148,8 @@ export interface DirectoryEntry {
   name_en: string;
   name_hi: string;
   phone: string;
+  /** Other numbers for the same service, as printed on the source page. */
+  phone_alt: string | null;
   tags: string[];
   scope: 'national' | 'bihar' | 'patna_district';
   source_url: string;

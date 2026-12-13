@@ -1,0 +1,262 @@
+[
+  {
+    "id": "call_112",
+    "en": "If anyone's life is at risk, call 112 (Emergency) now.",
+    "hi": "अगर किसी की जान खतरे में है, तो अभी 112 (आपातकालीन सेवा) पर कॉल करें।",
+    "hazards": "all",
+    "flags": [],
+    "mode": "both",
+    "source_url": "https://patna.nic.in/",
+    "source_name": "Patna district website (patna.nic.in)"
+  },
+  {
+    "id": "stay_calm",
+    "en": "Ignore rumours, stay calm, don’t panic.",
+    "hi": "अफवाहों पर ध्यान न दें, शांत रहें, घबराएं नहीं।",
+    "hazards": "all",
+    "flags": [],
+    "mode": "both",
+    "source_url": "https://mausam.imd.gov.in/raipur/docs/flood.pdf",
+    "source_name": "IMD, Floods: Dos and Don’ts"
+  },
+  {
+    "id": "relay_to_patna",
+    "en": "Call the Patna District Control Room (0612-2219810) as well. If you call 112 from outside Bihar, say clearly that the emergency is in Patna district, Bihar.",
+    "hi": "पटना जिला नियंत्रण कक्ष (0612-2219810) पर भी कॉल करें। अगर आप बिहार के बाहर से 112 पर कॉल करते हैं, तो साफ़ बताएं कि आपात स्थिति पटना ज़िला, बिहार में है।",
+    "hazards": "all",
+    "flags": [],
+    "mode": "remote",
+    "source_url": "https://patna.nic.in/helpline/",
+    "source_name": "Patna district helpline list (patna.nic.in)"
+  },
+  {
+    "id": "higher_ground",
+    "en": "Move to a higher ground / safe shelter.",
+    "hi": "किसी ऊंचे /सुरक्षित स्थान पर आश्रय में चले जाएं।",
+    "hazards": ["flood", "waterlogging"],
+    "flags": [],
+    "mode": "both",
+    "source_url": "https://mausam.imd.gov.in/raipur/docs/flood.pdf",
+    "source_name": "IMD, Floods: Dos and Don’ts"
+  },
+  {
+    "id": "evacuate_when_told",
+    "en": "Evacuate immediately to safe places when directed by government officials.",
+    "hi": "सरकारी अधिकारियों द्वारा निर्देशित किए जाने पर तुरंत सुरक्षित स्थानों पर पहुंचें।",
+    "hazards": ["flood"],
+    "flags": [],
+    "mode": "both",
+    "source_url": "https://mausam.imd.gov.in/raipur/docs/flood.pdf",
+    "source_name": "IMD, Floods: Dos and Don’ts"
+  },
+  {
+    "id": "no_walk_drive",
+    "en": "Do not walk or drive in the flood waters. Remember, two feet of moving flood water can wash away big cars as well.",
+    "hi": "बाढ़ के पानी में न चलें और न ही गाड़ी चलाएं। याद रखें, दो फीट बहता बाढ़ का पानी बड़ी कारों को भी बहा सकता है।",
+    "hazards": ["flood", "waterlogging"],
+    "flags": [],
+    "mode": "both",
+    "source_url": "https://mausam.imd.gov.in/raipur/docs/flood.pdf",
+    "source_name": "IMD, Floods: Dos and Don’ts"
+  },
+  {
+    "id": "away_from_poles",
+    "en": "Stay away from electric poles and fallen power lines to avoid electrocution.",
+    "hi": "करंट से बचने के लिए बिजली के खंभों और गिरी हुई बिजली लाइनों से दूर रहें।",
+    "hazards": ["flood", "waterlogging", "electrical"],
+    "flags": [],
+    "mode": "both",
+    "source_url": "https://mausam.imd.gov.in/raipur/docs/flood.pdf",
+    "source_name": "IMD, Floods: Dos and Don’ts"
+  },
+  {
+    "id": "report_wires",
+    "en": "Report fallen wires or live poles to the Energy Department control room (0612-2285032).",
+    "hi": "गिरे तार या करंट वाले खंभे की सूचना ऊर्जा विभाग नियंत्रण कक्ष (0612-2285032) को दें।",
+    "hazards": ["flood", "waterlogging", "electrical"],
+    "flags": ["electrical_hazard"],
+    "mode": "both",
+    "source_url": "https://patna.nic.in/helpline/",
+    "source_name": "Patna district helpline list (patna.nic.in)"
+  },
+  {
+    "id": "power_off",
+    "en": "Turn off power and gas connection.",
+    "hi": "बिजली और गैस कनेक्शन बंद कर दें।",
+    "hazards": ["flood", "electrical"],
+    "flags": [],
+    "mode": "on_site",
+    "source_url": "https://mausam.imd.gov.in/raipur/docs/flood.pdf",
+    "source_name": "IMD, Floods: Dos and Don’ts"
+  },
+  {
+    "id": "away_from_drains",
+    "en": "Stay away from sewerage lines, gutters, drains, culverts, etc.",
+    "hi": "सीवरेज लाइन, गटर, नालियां, पुलिया आदि से दूर रहें।",
+    "hazards": ["flood", "waterlogging"],
+    "flags": [],
+    "mode": "both",
+    "source_url": "https://mausam.imd.gov.in/raipur/docs/flood.pdf",
+    "source_name": "IMD, Floods: Dos and Don’ts"
+  },
+  {
+    "id": "children_away",
+    "en": "Do not allow children to play in or near flood waters.",
+    "hi": "बच्चों को बाढ़ के पानी में या उसके पास खेलने की अनुमति न दें।",
+    "hazards": ["flood", "waterlogging"],
+    "flags": [],
+    "mode": "both",
+    "source_url": "https://mausam.imd.gov.in/raipur/docs/flood.pdf",
+    "source_name": "IMD, Floods: Dos and Don’ts"
+  },
+  {
+    "id": "phone_charged",
+    "en": "Keep your mobile phones charged for emergency communication; use SMS.",
+    "hi": "आपातकालीन संचार के लिए अपने मोबाइल फोन को चार्ज रखें; एसएमएस का उपयोग करें।",
+    "hazards": ["flood", "waterlogging"],
+    "flags": [],
+    "mode": "both",
+    "source_url": "https://mausam.imd.gov.in/raipur/docs/flood.pdf",
+    "source_name": "IMD, Floods: Dos and Don’ts"
+  },
+  {
+    "id": "boiled_water",
+    "en": "Drink boiled/chlorinated water.",
+    "hi": "उबला हुआ/क्लोरीनयुक्त पानी पिएं।",
+    "hazards": ["flood", "waterlogging", "food_water_shortage"],
+    "flags": [],
+    "mode": "both",
+    "source_url": "https://mausam.imd.gov.in/raipur/docs/flood.pdf",
+    "source_name": "IMD, Floods: Dos and Don’ts"
+  },
+  {
+    "id": "covered_food",
+    "en": "Eat freshly cooked or dry food. Keep your food covered.",
+    "hi": "ताजा पका या सूखा, खाना खाएं। अपने भोजन को ढक कर रखें।",
+    "hazards": ["flood", "food_water_shortage"],
+    "flags": [],
+    "mode": "both",
+    "source_url": "https://mausam.imd.gov.in/raipur/docs/flood.pdf",
+    "source_name": "IMD, Floods: Dos and Don’ts"
+  },
+  {
+    "id": "no_flood_food",
+    "en": "Do not eat food that has been in flood waters.",
+    "hi": "ऐसा खाना न खाएं जो बाढ़ के पानी में भीगा हो।",
+    "hazards": ["flood"],
+    "flags": [],
+    "mode": "both",
+    "source_url": "https://mausam.imd.gov.in/raipur/docs/flood.pdf",
+    "source_name": "IMD, Floods: Dos and Don’ts"
+  },
+  {
+    "id": "snakes",
+    "en": "Be careful of snakes as snake bites are common during floods.",
+    "hi": "सांपों से सावधान रहें क्योंकि बाढ़ के दौरान सांप का काटना आम बात है।",
+    "hazards": ["flood"],
+    "flags": [],
+    "mode": "both",
+    "source_url": "https://mausam.imd.gov.in/raipur/docs/flood.pdf",
+    "source_name": "IMD, Floods: Dos and Don’ts"
+  },
+  {
+    "id": "cattle_untied",
+    "en": "Keep cattle/animals untied to ensure their safety.",
+    "hi": "पशुओं/जानवरों की सुरक्षा सुनिश्चित करने के लिए उन्हें ना बांधे रखें।",
+    "hazards": ["flood"],
+    "flags": [],
+    "mode": "both",
+    "source_url": "https://mausam.imd.gov.in/raipur/docs/flood.pdf",
+    "source_name": "IMD, Floods: Dos and Don’ts"
+  },
+  {
+    "id": "tell_disaster_control",
+    "en": "Tell the Disaster Management Control Room (0612-2217305) exactly where you are and how many people need help.",
+    "hi": "आपदा प्रबंधन नियंत्रण कक्ष (0612-2217305) को बताएं कि आप ठीक कहाँ हैं और कितने लोगों को मदद चाहिए।",
+    "hazards": ["flood", "waterlogging", "building_damage"],
+    "flags": ["people_trapped", "access_cut_off"],
+    "mode": "both",
+    "source_url": "https://patna.nic.in/helpline/",
+    "source_name": "Patna district helpline list (patna.nic.in)"
+  },
+  {
+    "id": "report_waterlogging",
+    "en": "Report blocked drains and waterlogging to the Municipal Corporation control room (0612-2911134).",
+    "hi": "जाम नालियों और जलजमाव की सूचना नगर निगम नियंत्रण कक्ष (0612-2911134) को दें।",
+    "hazards": ["waterlogging"],
+    "flags": [],
+    "mode": "both",
+    "source_url": "https://patna.nic.in/helpline/",
+    "source_name": "Patna district helpline list (patna.nic.in)"
+  },
+  {
+    "id": "call_fire",
+    "en": "Call the Fire Brigade on 101.",
+    "hi": "फायर ब्रिगेड को 101 पर कॉल करें।",
+    "hazards": ["fire"],
+    "flags": ["fire_or_smoke"],
+    "mode": "both",
+    "source_url": "https://patna.nic.in/helpline/",
+    "source_name": "Patna district helpline list (patna.nic.in)"
+  },
+  {
+    "id": "call_health",
+    "en": "For injury or illness, call the Health Department helpline 102 (or 1911).",
+    "hi": "चोट या बीमारी के लिए स्वास्थ्य विभाग हेल्पलाइन 102 (या 1911) पर कॉल करें।",
+    "hazards": ["medical", "road_accident"],
+    "flags": ["injury_or_illness", "severe_medical"],
+    "mode": "both",
+    "source_url": "https://patna.nic.in/helpline/",
+    "source_name": "Patna district helpline list (patna.nic.in)"
+  },
+  {
+    "id": "report_missing",
+    "en": "Report the missing person to the police: 112 or Patna Police Control Room (0612-2201977).",
+    "hi": "लापता व्यक्ति की सूचना पुलिस को दें: 112 या पटना पुलिस नियंत्रण कक्ष (0612-2201977)।",
+    "hazards": ["missing_person"],
+    "flags": ["person_missing"],
+    "mode": "both",
+    "source_url": "https://patna.nic.in/helpline/",
+    "source_name": "Patna district helpline list (patna.nic.in)"
+  },
+  {
+    "id": "child_helpline",
+    "en": "If a child is missing or in danger, also call Child Helpline 1098.",
+    "hi": "अगर कोई बच्चा लापता है या खतरे में है, तो चाइल्ड हेल्पलाइन 1098 पर भी कॉल करें।",
+    "hazards": ["missing_person"],
+    "flags": ["person_missing"],
+    "mode": "both",
+    "source_url": "https://patna.nic.in/helpline/",
+    "source_name": "Patna district helpline list (patna.nic.in)"
+  },
+  {
+    "id": "report_threat",
+    "en": "If someone is threatening or attacking people, call 112 or Patna Police Control Room (0612-2201977).",
+    "hi": "अगर कोई धमकी दे रहा है या हमला कर रहा है, तो 112 या पटना पुलिस नियंत्रण कक्ष (0612-2201977) पर कॉल करें।",
+    "hazards": ["public_safety"],
+    "flags": ["violence_or_threat"],
+    "mode": "both",
+    "source_url": "https://patna.nic.in/helpline/",
+    "source_name": "Patna district helpline list (patna.nic.in)"
+  },
+  {
+    "id": "women_helpline",
+    "en": "Women can also call the Women Helpline 1091.",
+    "hi": "महिलाएं महिला हेल्पलाइन 1091 पर भी कॉल कर सकती हैं।",
+    "hazards": ["public_safety"],
+    "flags": [],
+    "mode": "both",
+    "source_url": "https://patna.nic.in/",
+    "source_name": "Patna district website (patna.nic.in)"
+  },
+  {
+    "id": "food_supply",
+    "en": "For food supply problems, contact Food and Consumer Protection (0612-2210902).",
+    "hi": "खाद्य आपूर्ति की समस्या के लिए खाद्य एवं उपभोक्ता संरक्षण (0612-2210902) से संपर्क करें।",
+    "hazards": ["food_water_shortage"],
+    "flags": ["shelter_food_water_need"],
+    "mode": "both",
+    "source_url": "https://patna.nic.in/helpline/",
+    "source_name": "Patna district helpline list (patna.nic.in)"
+  }
+]
