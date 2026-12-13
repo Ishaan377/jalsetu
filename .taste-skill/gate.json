@@ -1,0 +1,966 @@
+{
+ "start": "2026-12-13T06:09:50.558Z",
+ "round": 2,
+ "idle": 0,
+ "errors": 0,
+ "status": "fail",
+ "history": [
+  {
+   "at": "2026-12-13T06:21:18.287Z",
+   "mode": "hook",
+   "host": "claude",
+   "decision": "block",
+   "reason": "a build is active in C:\\Users\\Ishaan SM\\Desktop\\hackathon, but index.html is a framework's source shell (its sections exist only once it is served or built), so",
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-13T06:22:30.328Z",
+   "mode": "manual",
+   "status": "fail",
+   "fails": 29,
+   "round": 1,
+   "reused": false,
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-13T06:24:21.959Z",
+   "mode": "manual",
+   "status": "fail",
+   "fails": 21,
+   "round": 2,
+   "reused": false,
+   "stopHookActive": false
+  }
+ ],
+ "max": 3,
+ "marker": {
+  "page": "dist/index.html",
+  "dir": "C:\\Users\\Ishaan SM\\Desktop\\hackathon",
+  "kind": "software",
+  "start": "2026-12-13T06:09:50.558Z",
+  "by": "start.mjs",
+  "url": null,
+  "root": "dist"
+ },
+ "setupTold": true,
+ "session": "5ff12268-fc22-4723-8f44-752f0aca0797",
+ "at": "2026-12-13T06:24:21.960Z",
+ "manual": true,
+ "roundKey": "d63bb6901a2861ed:01879ca0",
+ "roundFree": false,
+ "idleFree": false,
+ "blockKey": null,
+ "fp": "d63bb6901a2861ed",
+ "page": "dist/index.html",
+ "found": {
+  "fails": [
+   {
+    "check": "flush",
+    "where": "main#main > div.input-view > form.report-form > button.link-btn.checklist-link \"No internet or AI not working? Answer a \"",
+    "msg": "its button sits 10px above the rule on top of section.demos",
+    "fix": "give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "flush"
+    ],
+    "wheres": [
+     "main#main > div.input-view > form.report-form > button.link-btn.checklist-link \"No internet or AI not working? Answer a \""
+    ]
+   },
+   {
+    "check": "button-styles",
+    "where": "(one screen)",
+    "msg": "3 button styles on one screen: soft, outline #ffffff (\"हिंदी\"); soft, fill #c8102e, outline #c8102e (\"Call 112\"); soft, fill #0a5470, outline #0a5470 (\"Analyse report\"); the odd one out: \"Analyse report\"",
+    "fix": "one primary and one secondary button: one shape, one height per size, one label size",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "button-styles"
+    ],
+    "wheres": [
+     "(one screen)"
+    ]
+   },
+   {
+    "check": "button-styles",
+    "where": "(the page)",
+    "msg": "3 button styles on the page: soft, outline #ffffff x1 (\"हिंदी\"); soft, fill #c8102e, outline #c8102e x1 (\"Call 112\"); soft, fill #0a5470, outline #0a5470 x1 (\"Analyse report\")",
+    "fix": "one primary and one secondary button: one shape, one height per size, one label size",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "button-styles"
+    ],
+    "wheres": [
+     "(the page)"
+    ]
+   },
+   {
+    "check": "cta",
+    "where": "main#main > div.input-view > section.demos \"Try a demo (fictional)\"",
+    "msg": "the last section before the footer ends with no button",
+    "fix": "add the action: a button in the hero, one on every priced item, one in the closing section",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "cta"
+    ],
+    "wheres": [
+     "main#main > div.input-view > section.demos \"Try a demo (fictional)\""
+    ]
+   },
+   {
+    "check": "focus-visible",
+    "where": "form.report-form > div.tiles:nth-of-type(2) > label.tile > input.visually-hidden",
+    "msg": "Tab stop 5, input \"\": the focus lands on something you cannot see",
+    "fix": "keep the kit's ring (system.css :focus-visible, 2px in --action, there at once); a control that hides itself shows on focus",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "focus-visible"
+    ],
+    "wheres": [
+     "form.report-form > div.tiles:nth-of-type(2) > label.tile > input.visually-hidden"
+    ]
+   },
+   {
+    "check": "focus-visible",
+    "where": "input#mode-on_site",
+    "msg": "Tab stop 8, input \"\": the focus lands on something you cannot see",
+    "fix": "keep the kit's ring (system.css :focus-visible, 2px in --action, there at once); a control that hides itself shows on focus",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "focus-visible"
+    ],
+    "wheres": [
+     "input#mode-on_site"
+    ]
+   },
+   {
+    "check": "moment-none",
+    "where": "(the page)",
+    "msg": "a software page (--type) deals no moment: every kind carries one, two on a long page (moments.md)",
+    "fix": "deal one (moments.mjs pick --page software) and mount it in its own section",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "moment-none"
+    ],
+    "wheres": [
+     "(the page)"
+    ]
+   },
+   {
+    "check": "hero-screen",
+    "where": "main#main > div.input-view \"What is happening?Type in Hindi, English\"",
+    "msg": "the hero ends at 1195px on a 900px screen, 295px below the fold: it ends at the fold, 1px either way (SR-1)",
+    "fix": "make the hero exactly one screen (height: 100svh, its content fitted inside), never taller or shorter",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "hero-screen"
+    ],
+    "wheres": [
+     "main#main > div.input-view \"What is happening?Type in Hindi, English\""
+    ]
+   },
+   {
+    "check": "hero-screen",
+    "where": "h1#input-h > label \"What is happening?\"",
+    "msg": "\"What is happening?\" lies outside the hero's box (126-186px, the hero 135-1195px) (SR-1)",
+    "fix": "fit the hero's content inside the hero's box: shorten the text or the picture, never let it spill",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "hero-screen"
+    ],
+    "wheres": [
+     "h1#input-h > label \"What is happening?\""
+    ]
+   },
+   {
+    "check": "section-height",
+    "where": "div#app > footer.foot.small \"Nothing you enter is stored. Photos are \"",
+    "msg": "the section is 121px tall (0.1 screens), 779px short of one screen (900px): every section after the hero is one screen or two, 2px either way (SR-2)",
+    "fix": "set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "section-height"
+    ],
+    "wheres": [
+     "div#app > footer.foot.small \"Nothing you enter is stored. Photos are \""
+    ]
+   },
+   {
+    "check": "section-height",
+    "where": "main#main > div.input-view \"What is happening?Type in Hindi, English\"",
+    "msg": "the section starts at 135px, 135px below the screen grid (0 x 900px): sections start on whole screens (SR-2)",
+    "fix": "make every section above it exactly one or two screens tall, so this one starts on a whole screen",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "section-height"
+    ],
+    "wheres": [
+     "main#main > div.input-view \"What is happening?Type in Hindi, English\""
+    ]
+   },
+   {
+    "check": "one-section",
+    "where": "div#app > footer.foot.small \"Nothing you enter is stored. Photos are \"",
+    "msg": "the screen at scroll 464px (the top of section 2) shows 121px of section 2 and the content of 2 sections, over 24px each beside section 1: a screen shows one section (another may peek 8px, 24px WARN) (SR-4)",
+    "fix": "make each section exactly one screen or two, so a screen shows one section and no neighbour peeks",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "one-section"
+    ],
+    "wheres": [
+     "div#app > footer.foot.small \"Nothing you enter is stored. Photos are \""
+    ]
+   },
+   {
+    "check": "one-section",
+    "where": "main#main > div.input-view \"What is happening?Type in Hindi, English\"",
+    "msg": "a <div> sits directly in <main>: every part of <main> is a <section> (SR-4)",
+    "fix": "put every block of <main> in a <section>, and give a band its own section instead of a ground inside one",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "one-section"
+    ],
+    "wheres": [
+     "main#main > div.input-view \"What is happening?Type in Hindi, English\""
+    ]
+   },
+   {
+    "check": "one-section",
+    "where": "div.input-view > form.report-form > fieldset.seg-field > div.seg \"I am thereI am reporting for someone els\"",
+    "msg": "a band: a box 100% of the section wide on a ground of its own that holds only text: the section's own ground is the band (SR-4)",
+    "fix": "put every block of <main> in a <section>, and give a band its own section instead of a ground inside one",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "one-section"
+    ],
+    "wheres": [
+     "div.input-view > form.report-form > fieldset.seg-field > div.seg \"I am thereI am reporting for someone els\""
+    ]
+   },
+   {
+    "check": "one-heading",
+    "where": "h2#demos-h \"Try a demo (fictional)\"",
+    "msg": "the hero holds an h2 (1): its heading is the h1, and an h2 opens the next section (SR-5)",
+    "fix": "give each section one h2, first in its .wrap, and the hero only its h1",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "one-heading"
+    ],
+    "wheres": [
+     "h2#demos-h \"Try a demo (fictional)\""
+    ]
+   },
+   {
+    "check": "container-edges",
+    "where": "div#app > header.masthead \"JalSetuजलसेतुPatna emergency helperहिंदी\"",
+    "msg": "the nav's content runs 425px from the left and 400px from the right (read from its outermost blocks: no .wrap): the page's container starts at 400px; 425 and 400px are not one margin; the margin is 64-120px at 1440px (one container, equal margins, 2px either way) (SR-6)",
+    "fix": "use one container on every section and the nav (.wrap): one margin left and right, 64-120px on a desktop, 16-24px on a phone",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "container-edges"
+    ],
+    "wheres": [
+     "div#app > header.masthead \"JalSetuजलसेतुPatna emergency helperहिंदी\""
+    ]
+   },
+   {
+    "check": "container-edges",
+    "where": "main#main > div.input-view \"What is happening?Type in Hindi, English\"",
+    "msg": "the content of section 1 runs 400px from the left and 400px from the right (read from its outermost blocks: no .wrap): the margin is 64-120px at 1440px (one container, equal margins, 2px either way) (and 1 more like it: \"Nothing you enter is sto\") (SR-6)",
+    "fix": "use one container on every section and the nav (.wrap): one margin left and right, 64-120px on a desktop, 16-24px on a phone",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "container-edges"
+    ],
+    "wheres": [
+     "main#main > div.input-view \"What is happening?Type in Hindi, English\""
+    ]
+   },
+   {
+    "check": "container-edges",
+    "where": "div#app \"Skip to main contentJalSetuजलसेतुPatna e\"",
+    "msg": "a <div> at the top of the page, outside header.nav, main, footer.closing and nav.actionbar (SR-6)",
+    "fix": "build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "container-edges"
+    ],
+    "wheres": [
+     "div#app \"Skip to main contentJalSetuजलसेतुPatna e\""
+    ]
+   },
+   {
+    "check": "container-edges",
+    "where": "div#app > header.masthead > p.notice \"Not an official service. Life at risk? C\"",
+    "msg": "a box runs 0-1440px, outside the container lines of the nav at 400-1040px: full width is for background layers and grounds only (SR-6)",
+    "fix": "keep it inside the container lines (.wrap): full width is for background layers and grounds only",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "container-edges"
+    ],
+    "wheres": [
+     "div#app > header.masthead > p.notice \"Not an official service. Life at risk? C\""
+    ]
+   },
+   {
+    "check": "container-edges",
+    "where": "span#char-count \"0 / 2000\"",
+    "msg": "1 text block starts on a left line at x 996, 596px from the container's left: text starts on the container's left, or on one split line (x 677, 732, 787) (SR-6)",
+    "fix": "start the text on the container's left, or on the one split line every split shares",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "container-edges"
+    ],
+    "wheres": [
+     "span#char-count \"0 / 2000\""
+    ]
+   },
+   {
+    "check": "container-edges",
+    "where": "form.report-form > fieldset.seg-field > div.seg > label.seg-option.on \"I am there\"",
+    "msg": "1 text block starts on a left line at x 561, 161px from the container's left: text starts on the container's left, or on one split line (x 677, 732, 787) (and 2 more like it: x 449, x 412) (SR-6)",
+    "fix": "start the text on the container's left, or on the one split line every split shares",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "container-edges"
+    ],
+    "wheres": [
+     "form.report-form > fieldset.seg-field > div.seg > label.seg-option.on \"I am there\""
+    ]
+   },
+   {
+    "check": "no-visual",
+    "where": "main#main > div.input-view > form.report-form \"What is happening?\"",
+    "msg": "no picture, effect or mock in this section; a feature section needs a visual",
+    "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
+    "widths": [
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "no-visual"
+    ],
+    "wheres": [
+     "main#main > div.input-view > form.report-form \"What is happening?\""
+    ]
+   },
+   {
+    "check": "text-only",
+    "where": "main#main > div.input-view > section.demos \"Try a demo (fictional)\"",
+    "msg": "the closing section is only text: no picture, icon, mock or effect in it",
+    "fix": "give the section a visual: a photograph that fits, the real icons, or a UI fragment on a ground",
+    "widths": [
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "text-only"
+    ],
+    "wheres": [
+     "main#main > div.input-view > section.demos \"Try a demo (fictional)\""
+    ]
+   },
+   {
+    "check": "hero-fill",
+    "where": "main#main > div.input-view > section.demos \"Try a demo (fictional)\"",
+    "msg": "the next section shows on the first screen: it starts at 957px on a 1024px screen (the hero ends at 896px)",
+    "fix": "let the hero fill the first screen alone (min-height: 100svh, less above it): nothing of the next section on load",
+    "widths": [
+     768
+    ],
+    "from": "consistency",
+    "ids": [
+     "hero-fill"
+    ],
+    "wheres": [
+     "main#main > div.input-view > section.demos \"Try a demo (fictional)\""
+    ]
+   },
+   {
+    "check": "container",
+    "where": "page",
+    "msg": "no .wrap",
+    "fix": "put the content in one .wrap",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "layout",
+    "ids": [
+     "container"
+    ],
+    "wheres": [
+     "page"
+    ]
+   }
+  ],
+  "warns": [
+   {
+    "check": "copy-headline",
+    "where": "h1#input-h \"What is happening?\"",
+    "msg": "\"What is happening?\": no category known to check it against (pass --category, or write the <title> as \"Name: what it is for whom\")",
+    "fix": "put the category noun in the h1 (and who it is for, or where), in 2 to 8 words",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "copy-headings",
+    "where": "h2#demos-h \"Try a demo (fictional)\"",
+    "msg": "\"Try a demo (fictional)\" names no product, part, place or section (the one brand line a page may have)",
+    "fix": "name the thing in every heading: the product, a part, the place or a section noun",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "copy-buttons",
+    "where": "main#main > div.input-view > form.report-form > button.btn.btn-primary \"Analyse report\"",
+    "msg": "\"Analyse report\" does not start with a verb (book, buy, try, start, get, see...)",
+    "fix": "label buttons with a verb and what the visitor gets (\"Book a room\", \"Start free trial\")",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "copy-actions",
+    "where": "(the page)",
+    "msg": "the main action \"Call 112\" does not read word for word the same in the closing section",
+    "fix": "few actions, one wording: at most 2 in the hero, the main action word for word in nav, hero and close",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "share-meta",
+    "where": "head",
+    "msg": "the head lacks og:title, og:description, og:image, twitter:card: a shared link shows no picture or title of its own",
+    "fix": "copy the head block of starter.html: og tags, twitter:card, the icon and theme-color (references/system.md, Head)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "tap-size",
+    "where": "div#app > footer.foot.small > p:nth-of-type(2) > a \"Sources and how it works\"",
+    "msg": "a 138x22px tap target: under the 44px a phone needs",
+    "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box",
+    "widths": [
+     390,
+     320
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "fold-cut",
+    "where": "main#main > div.input-view > form.report-form > button.btn.btn-primary \"Analyse report\"",
+    "msg": "the hero's button \"Analyse report\" is cut by the bottom of the first screen (23px of its 56px below the fold)",
+    "fix": "size the hero so the heading ends above the fold, or starts below it",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "fold-cut",
+    "where": "span#loc-switch-label \"Share my location\"",
+    "msg": "a line of the hero text is sliced by the bottom of the first screen",
+    "fix": "size the hero so the heading ends above the fold, or starts below it",
+    "widths": [
+     320
+    ],
+    "from": "consistency"
+   }
+  ],
+  "crashed": [],
+  "seconds": {
+   "consistency": 49,
+   "layout": 13
+  }
+ },
+ "open": [
+  {
+   "check": "flush",
+   "where": "main#main > div.input-view > form.report-form > button.link-btn.checklist-link \"No internet or AI not working? Answer a \"",
+   "msg": "its button sits 10px above the rule on top of section.demos",
+   "fix": "give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "flush"
+   ],
+   "wheres": [
+    "main#main > div.input-view > form.report-form > button.link-btn.checklist-link \"No internet or AI not working? Answer a \""
+   ]
+  },
+  {
+   "check": "cta",
+   "where": "main#main > div.input-view > section.demos \"Try a demo (fictional)\"",
+   "msg": "the last section before the footer ends with no button",
+   "fix": "add the action: a button in the hero, one on every priced item, one in the closing section",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "cta"
+   ],
+   "wheres": [
+    "main#main > div.input-view > section.demos \"Try a demo (fictional)\""
+   ]
+  },
+  {
+   "check": "moment-none",
+   "where": "(the page)",
+   "msg": "a software page (--type) deals no moment: every kind carries one, two on a long page (moments.md)",
+   "fix": "deal one (moments.mjs pick --page software) and mount it in its own section",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "moment-none"
+   ],
+   "wheres": [
+    "(the page)"
+   ]
+  },
+  {
+   "check": "hero-screen",
+   "where": "main#main > div.input-view \"What is happening?Type in Hindi, English\"",
+   "msg": "the hero ends at 1195px on a 900px screen, 295px below the fold: it ends at the fold, 1px either way (SR-1)",
+   "fix": "make the hero exactly one screen (height: 100svh, its content fitted inside), never taller or shorter",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "hero-screen"
+   ],
+   "wheres": [
+    "main#main > div.input-view \"What is happening?Type in Hindi, English\""
+   ]
+  },
+  {
+   "check": "hero-screen",
+   "where": "h1#input-h > label \"What is happening?\"",
+   "msg": "\"What is happening?\" lies outside the hero's box (126-186px, the hero 135-1195px) (SR-1)",
+   "fix": "fit the hero's content inside the hero's box: shorten the text or the picture, never let it spill",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "hero-screen"
+   ],
+   "wheres": [
+    "h1#input-h > label \"What is happening?\""
+   ]
+  },
+  {
+   "check": "section-height",
+   "where": "div#app > footer.foot.small \"Nothing you enter is stored. Photos are \"",
+   "msg": "the section is 121px tall (0.1 screens), 779px short of one screen (900px): every section after the hero is one screen or two, 2px either way (SR-2)",
+   "fix": "set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "section-height"
+   ],
+   "wheres": [
+    "div#app > footer.foot.small \"Nothing you enter is stored. Photos are \""
+   ]
+  },
+  {
+   "check": "section-height",
+   "where": "main#main > div.input-view \"What is happening?Type in Hindi, English\"",
+   "msg": "the section starts at 135px, 135px below the screen grid (0 x 900px): sections start on whole screens (SR-2)",
+   "fix": "make every section above it exactly one or two screens tall, so this one starts on a whole screen",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "section-height"
+   ],
+   "wheres": [
+    "main#main > div.input-view \"What is happening?Type in Hindi, English\""
+   ]
+  },
+  {
+   "check": "one-section",
+   "where": "div#app > footer.foot.small \"Nothing you enter is stored. Photos are \"",
+   "msg": "the screen at scroll 464px (the top of section 2) shows 121px of section 2 and the content of 2 sections, over 24px each beside section 1: a screen shows one section (another may peek 8px, 24px WARN) (SR-4)",
+   "fix": "make each section exactly one screen or two, so a screen shows one section and no neighbour peeks",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "one-section"
+   ],
+   "wheres": [
+    "div#app > footer.foot.small \"Nothing you enter is stored. Photos are \""
+   ]
+  },
+  {
+   "check": "one-section",
+   "where": "main#main > div.input-view \"What is happening?Type in Hindi, English\"",
+   "msg": "a <div> sits directly in <main>: every part of <main> is a <section> (SR-4)",
+   "fix": "put every block of <main> in a <section>, and give a band its own section instead of a ground inside one",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "one-section"
+   ],
+   "wheres": [
+    "main#main > div.input-view \"What is happening?Type in Hindi, English\""
+   ]
+  },
+  {
+   "check": "one-section",
+   "where": "div.input-view > form.report-form > fieldset.seg-field > div.seg \"I am thereI am reporting for someone els\"",
+   "msg": "a band: a box 100% of the section wide on a ground of its own that holds only text: the section's own ground is the band (SR-4)",
+   "fix": "put every block of <main> in a <section>, and give a band its own section instead of a ground inside one",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "one-section"
+   ],
+   "wheres": [
+    "div.input-view > form.report-form > fieldset.seg-field > div.seg \"I am thereI am reporting for someone els\""
+   ]
+  },
+  {
+   "check": "one-heading",
+   "where": "h2#demos-h \"Try a demo (fictional)\"",
+   "msg": "the hero holds an h2 (1): its heading is the h1, and an h2 opens the next section (SR-5)",
+   "fix": "give each section one h2, first in its .wrap, and the hero only its h1",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "one-heading"
+   ],
+   "wheres": [
+    "h2#demos-h \"Try a demo (fictional)\""
+   ]
+  },
+  {
+   "check": "container-edges",
+   "where": "div#app > header.masthead \"JalSetuजलसेतुPatna emergency helperहिंदी\"",
+   "msg": "the nav's content runs 425px from the left and 400px from the right (read from its outermost blocks: no .wrap): the page's container starts at 400px; 425 and 400px are not one margin; the margin is 64-120px at 1440px (one container, equal margins, 2px either way) (SR-6)",
+   "fix": "use one container on every section and the nav (.wrap): one margin left and right, 64-120px on a desktop, 16-24px on a phone",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "container-edges"
+   ],
+   "wheres": [
+    "div#app > header.masthead \"JalSetuजलसेतुPatna emergency helperहिंदी\""
+   ]
+  },
+  {
+   "check": "container-edges",
+   "where": "main#main > div.input-view \"What is happening?Type in Hindi, English\"",
+   "msg": "the content of section 1 runs 400px from the left and 400px from the right (read from its outermost blocks: no .wrap): the margin is 64-120px at 1440px (one container, equal margins, 2px either way) (and 1 more like it: \"Nothing you enter is sto\") (SR-6)",
+   "fix": "use one container on every section and the nav (.wrap): one margin left and right, 64-120px on a desktop, 16-24px on a phone",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "container-edges"
+   ],
+   "wheres": [
+    "main#main > div.input-view \"What is happening?Type in Hindi, English\""
+   ]
+  },
+  {
+   "check": "container-edges",
+   "where": "div#app \"Skip to main contentJalSetuजलसेतुPatna e\"",
+   "msg": "a <div> at the top of the page, outside header.nav, main, footer.closing and nav.actionbar (SR-6)",
+   "fix": "build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "container-edges"
+   ],
+   "wheres": [
+    "div#app \"Skip to main contentJalSetuजलसेतुPatna e\""
+   ]
+  },
+  {
+   "check": "container-edges",
+   "where": "div#app > header.masthead > p.notice \"Not an official service. Life at risk? C\"",
+   "msg": "a box runs 0-1440px, outside the container lines of the nav at 400-1040px: full width is for background layers and grounds only (SR-6)",
+   "fix": "keep it inside the container lines (.wrap): full width is for background layers and grounds only",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "container-edges"
+   ],
+   "wheres": [
+    "div#app > header.masthead > p.notice \"Not an official service. Life at risk? C\""
+   ]
+  },
+  {
+   "check": "container-edges",
+   "where": "span#char-count \"0 / 2000\"",
+   "msg": "1 text block starts on a left line at x 996, 596px from the container's left: text starts on the container's left, or on one split line (x 677, 732, 787) (SR-6)",
+   "fix": "start the text on the container's left, or on the one split line every split shares",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "container-edges"
+   ],
+   "wheres": [
+    "span#char-count \"0 / 2000\""
+   ]
+  },
+  {
+   "check": "container-edges",
+   "where": "form.report-form > fieldset.seg-field > div.seg > label.seg-option.on \"I am there\"",
+   "msg": "1 text block starts on a left line at x 561, 161px from the container's left: text starts on the container's left, or on one split line (x 677, 732, 787) (and 2 more like it: x 449, x 412) (SR-6)",
+   "fix": "start the text on the container's left, or on the one split line every split shares",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "container-edges"
+   ],
+   "wheres": [
+    "form.report-form > fieldset.seg-field > div.seg > label.seg-option.on \"I am there\""
+   ]
+  },
+  {
+   "check": "no-visual",
+   "where": "main#main > div.input-view > form.report-form \"What is happening?\"",
+   "msg": "no picture, effect or mock in this section; a feature section needs a visual",
+   "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
+   "widths": [
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "no-visual"
+   ],
+   "wheres": [
+    "main#main > div.input-view > form.report-form \"What is happening?\""
+   ]
+  },
+  {
+   "check": "text-only",
+   "where": "main#main > div.input-view > section.demos \"Try a demo (fictional)\"",
+   "msg": "the closing section is only text: no picture, icon, mock or effect in it",
+   "fix": "give the section a visual: a photograph that fits, the real icons, or a UI fragment on a ground",
+   "widths": [
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "text-only"
+   ],
+   "wheres": [
+    "main#main > div.input-view > section.demos \"Try a demo (fictional)\""
+   ]
+  },
+  {
+   "check": "hero-fill",
+   "where": "main#main > div.input-view > section.demos \"Try a demo (fictional)\"",
+   "msg": "the next section shows on the first screen: it starts at 957px on a 1024px screen (the hero ends at 896px)",
+   "fix": "let the hero fill the first screen alone (min-height: 100svh, less above it): nothing of the next section on load",
+   "widths": [
+    768
+   ],
+   "from": "consistency",
+   "ids": [
+    "hero-fill"
+   ],
+   "wheres": [
+    "main#main > div.input-view > section.demos \"Try a demo (fictional)\""
+   ]
+  },
+  {
+   "check": "container",
+   "where": "page",
+   "msg": "no .wrap",
+   "fix": "put the content in one .wrap",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "layout",
+   "ids": [
+    "container"
+   ],
+   "wheres": [
+    "page"
+   ]
+  }
+ ],
+ "waived": [
+  {
+   "check": "button-styles",
+   "where": "(one screen)",
+   "msg": "3 button styles on one screen: soft, outline #ffffff (\"हिंदी\"); soft, fill #c8102e, outline #c8102e (\"Call 112\"); soft, fill #0a5470, outline #0a5470 (\"Analyse report\"); the odd one out: \"Analyse report\"",
+   "fix": "one primary and one secondary button: one shape, one height per size, one label size",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "button-styles"
+   ],
+   "wheres": [
+    "(one screen)"
+   ],
+   "reason": "Same as above: the red 112 button is a deliberate safety distinction, not a stray style."
+  },
+  {
+   "check": "button-styles",
+   "where": "(the page)",
+   "msg": "3 button styles on the page: soft, outline #ffffff x1 (\"हिंदी\"); soft, fill #c8102e, outline #c8102e x1 (\"Call 112\"); soft, fill #0a5470, outline #0a5470 x1 (\"Analyse report\")",
+   "fix": "one primary and one secondary button: one shape, one height per size, one label size",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "button-styles"
+   ],
+   "wheres": [
+    "(the page)"
+   ],
+   "reason": "Emergency product: Call 112 must be signal red, distinct from the blue primary action and the outlined language toggle on the dark masthead."
+  },
+  {
+   "check": "focus-visible",
+   "where": "form.report-form > div.tiles:nth-of-type(2) > label.tile > input.visually-hidden",
+   "msg": "Tab stop 5, input \"\": the focus lands on something you cannot see",
+   "fix": "keep the kit's ring (system.css :focus-visible, 2px in --action, there at once); a control that hides itself shows on focus",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "focus-visible"
+   ],
+   "wheres": [
+    "form.report-form > div.tiles:nth-of-type(2) > label.tile > input.visually-hidden"
+   ],
+   "reason": "The file input is visually hidden by design; its tile shows a 3px :focus-within outline when it has focus."
+  },
+  {
+   "check": "focus-visible",
+   "where": "input#mode-on_site",
+   "msg": "Tab stop 8, input \"\": the focus lands on something you cannot see",
+   "fix": "keep the kit's ring (system.css :focus-visible, 2px in --action, there at once); a control that hides itself shows on focus",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "focus-visible"
+   ],
+   "wheres": [
+    "input#mode-on_site"
+   ],
+   "reason": "Segmented-control radio is visually hidden; its label shows a 3px :focus-within outline (verified by the keyboard-focus e2e test)."
+  }
+ ],
+ "warnCount": 8
+}

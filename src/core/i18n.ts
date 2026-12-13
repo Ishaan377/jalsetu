@@ -120,6 +120,7 @@ const en = {
   shareLocation: 'Share my location',
   shareLocationHint: 'Drops a pin for rescuers. Your exact position is never sent to the AI.',
   districtLabel: 'Patna district',
+  skipToMain: 'Skip to main content',
 };
 
 export type StringKey = keyof typeof en;
@@ -242,6 +243,7 @@ const hi: Record<StringKey, string> = {
   shareLocation: 'मेरी लोकेशन शेयर करें',
   shareLocationHint: 'बचाव दल के लिए पिन लगाता है। आपकी सटीक जगह AI को नहीं भेजी जाती।',
   districtLabel: 'पटना ज़िला',
+  skipToMain: 'मुख्य सामग्री पर जाएं',
 };
 
 export const STRINGS: Record<Lang, Record<StringKey, string>> = { en, hi };

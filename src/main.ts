@@ -365,6 +365,7 @@ function render() {
   }
 
   app.replaceChildren(
+    h('a', { class: 'skip-link', href: '#main' }, t('skipToMain', L)),
     header(),
     h('main', { id: 'main', tabindex: -1 }, ...main),
     h(

@@ -280,8 +280,9 @@ button {
   transform: scale(0.97);
 }
 
-.lang:focus-visible {
-  outline-color: #fff;
+.masthead :focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
 }
 
 .notice {
@@ -404,8 +405,25 @@ main {
   padding: var(--s5) var(--s4) var(--s7);
 }
 
-main:focus {
-  outline: none;
+main:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--s4);
+  top: -100px;
+  z-index: 2000;
+  padding: var(--s2) var(--s4);
+  border-radius: var(--r);
+  background: #fff;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.skip-link:focus {
+  top: var(--s2);
 }
 
 /* ---------- report form ---------- */
@@ -455,7 +473,6 @@ input:focus-visible {
 
 #report-text {
   min-height: 9.5rem;
-  padding-bottom: 2rem;
   font-size: 1.125rem;
   resize: vertical;
 }
@@ -466,9 +483,9 @@ input::placeholder {
 }
 
 .counter {
-  position: absolute;
-  right: var(--s3);
-  bottom: var(--s2);
+  display: block;
+  margin-top: var(--s1);
+  text-align: right;
   font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
   color: var(--ink-3);
@@ -788,7 +805,7 @@ legend {
 
 .checklist-link {
   display: flex;
-  margin: var(--s2) auto 0;
+  margin: var(--s2) auto var(--s5);
   font-size: 0.9375rem;
   text-align: center;
 }
