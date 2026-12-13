@@ -85,9 +85,16 @@ export function sanitiseText(s: string): string {
 
 const clean = (s: string | null): string | null => (s === null ? null : sanitiseText(s));
 
+/**
+ * Normalise one model flag: a stated value needs a source, and a "no" without any supporting
+ * evidence is treated as not mentioned ("unknown") — absence of a mention never rules a danger out.
+ */
 function normaliseFlag(f: Flag): Flag {
+  const evidence = clean(f.evidence);
+  if (f.value === 'no' && !evidence?.trim())
+    return { value: 'unknown', source: null, evidence: null };
   const source = f.value !== 'unknown' && f.source === null ? 'reported' : f.source;
-  return { value: f.value, source, evidence: clean(f.evidence) };
+  return { value: f.value, source, evidence };
 }
 
 export type ParseResult = { ok: true; record: IncidentRecord } | { ok: false; error: string };

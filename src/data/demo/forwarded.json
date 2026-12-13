@@ -1,0 +1,113 @@
+{
+  "id": "forwarded",
+  "label": {
+    "en": "Forwarded message screenshot",
+    "hi": "फॉरवर्ड संदेश का स्क्रीनशॉट"
+  },
+  "input": {
+    "text": "Got this in our mohalla group, is it real? What should we do?",
+    "lang": "en",
+    "reporterMode": "on_site",
+    "imageUrl": "/demo/forwarded-chat.jpg"
+  },
+  "record": {
+    "hazards": ["flood"],
+    "summary": "A forwarded message in a chat group warns that an embankment near Maner has broken and water will reach Danapur within two hours, advising people to evacuate.",
+    "reporter_relation": "on_site",
+    "location": {
+      "text": "Maner and Danapur",
+      "locality_or_block": "Maner / Danapur",
+      "landmark": null,
+      "in_patna_district": "yes",
+      "source": "forwarded"
+    },
+    "time_text": "9:41 PM",
+    "people": {
+      "count_text": null,
+      "vulnerable": [],
+      "source": null
+    },
+    "flags": {
+      "people_trapped": {
+        "value": "unknown",
+        "source": null,
+        "evidence": null
+      },
+      "person_in_water": {
+        "value": "unknown",
+        "source": null,
+        "evidence": null
+      },
+      "person_missing": {
+        "value": "unknown",
+        "source": null,
+        "evidence": null
+      },
+      "severe_medical": {
+        "value": "unknown",
+        "source": null,
+        "evidence": null
+      },
+      "injury_or_illness": {
+        "value": "unknown",
+        "source": null,
+        "evidence": null
+      },
+      "fire_or_smoke": {
+        "value": "unknown",
+        "source": null,
+        "evidence": null
+      },
+      "electrical_hazard": {
+        "value": "unknown",
+        "source": null,
+        "evidence": null
+      },
+      "water_rising": {
+        "value": "yes",
+        "source": "forwarded",
+        "evidence": "2 ghante mein Danapur tak paani aa jayega"
+      },
+      "access_cut_off": {
+        "value": "unknown",
+        "source": null,
+        "evidence": null
+      },
+      "vehicle_crash": {
+        "value": "unknown",
+        "source": null,
+        "evidence": null
+      },
+      "violence_or_threat": {
+        "value": "unknown",
+        "source": null,
+        "evidence": null
+      },
+      "shelter_food_water_need": {
+        "value": "yes",
+        "source": "forwarded",
+        "evidence": "Sab log turant ghar chhod do!!"
+      },
+      "building_damage": {
+        "value": "unknown",
+        "source": null,
+        "evidence": null
+      }
+    },
+    "access": "unknown",
+    "image_observations": [
+      "The photo appears to show a screenshot of a chat interface with a forwarded urgent message about an embankment breaking near Maner."
+    ],
+    "forwarded_claims": [
+      "URGENT!! Maner ke paas bandh toot gaya hai.",
+      "2 ghante mein Danapur tak paani aa jayega.",
+      "Sab log turant ghar chhod do!!"
+    ],
+    "already_contacted_authorities": "unknown",
+    "missing": ["people_count", "exact_location", "authorities_contacted"],
+    "input_language": "hinglish",
+    "original_quote": "Got this in our mohalla group, is it real? What should we do?"
+  },
+  "recordedOn": "2026-12-13",
+  "model": "gemini-3.5-flash-lite"
+}

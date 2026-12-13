@@ -151,7 +151,7 @@ function openChecklist() {
 function loadDemo(id: string) {
   const d = DEMOS.find((x) => x.id === id);
   if (!d) return;
-  const mode = d.input.reporterMode;
+  const mode = d.input.reporterMode === 'remote' ? 'remote' : 'on_site';
   store.set({
     base: d.record,
     text: d.input.text,
@@ -159,7 +159,7 @@ function loadDemo(id: string) {
     modeTouched: true,
     answers: {},
     checklist: false,
-    demo: { recordedOn: d.recordedOn },
+    demo: { recordedOn: d.recordedOn, imageUrl: d.input.imageUrl, note: d.input.audioNote },
     reportDraft: null,
     initialQuestions: selectQuestions(d.record),
     view: 'result',
@@ -301,9 +301,26 @@ function render() {
     if (s.demo)
       main.push(
         h(
-          'p',
+          'div',
           { class: 'note demo-banner', role: 'note' },
-          t('demoBanner', L, { date: s.demo.recordedOn }),
+          h('p', {}, t('demoBanner', L, { date: s.demo.recordedOn })),
+          h(
+            'p',
+            { class: 'demo-input' },
+            s.demo.note ? `${s.demo.note[L]}: ` : '',
+            '“',
+            s.text,
+            '”',
+          ),
+          s.demo.imageUrl
+            ? h('img', {
+                src: s.demo.imageUrl,
+                alt: t('demoImageAlt', L),
+                class: 'demo-img',
+                width: 360,
+                height: 300,
+              })
+            : null,
         ),
       );
     main.push(renderUrgency(s, d));

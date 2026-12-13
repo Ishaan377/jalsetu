@@ -635,6 +635,20 @@ legend {
   font-weight: 600;
 }
 
+.demo-input {
+  font-style: italic;
+  margin: 0;
+}
+
+.demo-img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-top: var(--space-2);
+  border-radius: 6px;
+  border: 1px solid var(--line);
+}
+
 /* ---------- questions ---------- */
 
 .question {

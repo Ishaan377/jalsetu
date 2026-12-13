@@ -116,6 +116,7 @@ const en = {
   editedNote: 'You edited this report. Changes above will not update it.',
   regenerate: 'Rebuild report',
   moreSteps: 'More safety tips ({n})',
+  demoImageAlt: 'Fictional screenshot of a forwarded chat message used in this demo',
 };
 
 export type StringKey = keyof typeof en;
@@ -234,6 +235,7 @@ const hi: Record<StringKey, string> = {
   editedNote: 'आपने यह रिपोर्ट बदली है। ऊपर के बदलाव इसमें नहीं आएंगे।',
   regenerate: 'रिपोर्ट दोबारा बनाएं',
   moreSteps: 'और सुरक्षा सुझाव ({n})',
+  demoImageAlt: 'इस डेमो में इस्तेमाल किया गया फॉरवर्ड चैट संदेश का काल्पनिक स्क्रीनशॉट',
 };
 
 export const STRINGS: Record<Lang, Record<StringKey, string>> = { en, hi };

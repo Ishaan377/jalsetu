@@ -38,6 +38,28 @@ describe('parseRecord', () => {
     expect(parsed(raw).flags.people_trapped.source).toBe('reported');
   });
 
+  test('a "no" with no supporting evidence becomes unknown (not mentioned ≠ ruled out)', () => {
+    const raw = withFlag(modelOutput(), 'fire_or_smoke', {
+      value: 'no',
+      source: 'reported',
+      evidence: null,
+    });
+    expect(parsed(raw).flags.fire_or_smoke).toEqual({
+      value: 'unknown',
+      source: null,
+      evidence: null,
+    });
+  });
+
+  test('a "no" with evidence is kept', () => {
+    const raw = withFlag(modelOutput(), 'fire_or_smoke', {
+      value: 'no',
+      source: 'reported',
+      evidence: 'no fire',
+    });
+    expect(parsed(raw).flags.fire_or_smoke.value).toBe('no');
+  });
+
   test('an unknown flag keeps a null source', () => {
     expect(parsed(modelOutput()).flags.fire_or_smoke.source).toBeNull();
   });

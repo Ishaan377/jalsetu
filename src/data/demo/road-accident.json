@@ -1,0 +1,106 @@
+{
+  "id": "road-accident",
+  "label": {
+    "en": "Hinglish: road accident",
+    "hi": "हिंग्लिश: सड़क दुर्घटना"
+  },
+  "input": {
+    "text": "Bailey Road pe Raja Bazar ke paas bike aur auto ka accident hua hai, ek aadmi road pe gira hua hai, pata nahi hosh mein hai ya nahi. Traffic jam hai.",
+    "lang": "en",
+    "reporterMode": "on_site"
+  },
+  "record": {
+    "hazards": ["road_accident"],
+    "summary": "A road accident involving a bike and an auto-rickshaw occurred near Raja Bazar on Bailey Road. One person is lying on the road, and their condition is unknown. Traffic is congested.",
+    "reporter_relation": "on_site",
+    "location": {
+      "text": "Bailey Road near Raja Bazar",
+      "locality_or_block": "Raja Bazar",
+      "landmark": "Bailey Road",
+      "in_patna_district": "yes",
+      "source": "reported"
+    },
+    "time_text": null,
+    "people": {
+      "count_text": "one person lying on the road",
+      "vulnerable": [],
+      "source": "reported"
+    },
+    "flags": {
+      "people_trapped": {
+        "value": "unknown",
+        "source": null,
+        "evidence": null
+      },
+      "person_in_water": {
+        "value": "unknown",
+        "source": null,
+        "evidence": null
+      },
+      "person_missing": {
+        "value": "unknown",
+        "source": null,
+        "evidence": null
+      },
+      "severe_medical": {
+        "value": "unknown",
+        "source": "reported",
+        "evidence": "one person is lying on the road, unknown if conscious"
+      },
+      "injury_or_illness": {
+        "value": "yes",
+        "source": "reported",
+        "evidence": "ek aadmi road pe gira hua hai"
+      },
+      "fire_or_smoke": {
+        "value": "unknown",
+        "source": null,
+        "evidence": null
+      },
+      "electrical_hazard": {
+        "value": "unknown",
+        "source": null,
+        "evidence": null
+      },
+      "water_rising": {
+        "value": "unknown",
+        "source": null,
+        "evidence": null
+      },
+      "access_cut_off": {
+        "value": "unknown",
+        "source": null,
+        "evidence": null
+      },
+      "vehicle_crash": {
+        "value": "yes",
+        "source": "reported",
+        "evidence": "bike aur auto ka accident hua hai"
+      },
+      "violence_or_threat": {
+        "value": "unknown",
+        "source": null,
+        "evidence": null
+      },
+      "shelter_food_water_need": {
+        "value": "unknown",
+        "source": null,
+        "evidence": null
+      },
+      "building_damage": {
+        "value": "unknown",
+        "source": null,
+        "evidence": null
+      }
+    },
+    "access": "road",
+    "image_observations": [],
+    "forwarded_claims": [],
+    "already_contacted_authorities": "unknown",
+    "missing": ["immediate_danger", "authorities_contacted"],
+    "input_language": "hinglish",
+    "original_quote": "Bailey Road pe Raja Bazar ke paas bike aur auto ka accident hua hai, ek aadmi road pe gira hua hai, pata nahi hosh mein hai ya nahi. Traffic jam hai."
+  },
+  "recordedOn": "2026-12-13",
+  "model": "gemini-3.5-flash-lite"
+}

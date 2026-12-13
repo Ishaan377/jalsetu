@@ -1,0 +1,106 @@
+{
+  "id": "school-flood",
+  "label": {
+    "en": "Children stuck near school",
+    "hi": "स्कूल के पास फंसे बच्चे"
+  },
+  "input": {
+    "text": "Children are stuck near the school, roads are blocked and water levels are rising.",
+    "lang": "en",
+    "reporterMode": "on_site"
+  },
+  "record": {
+    "hazards": ["flood", "waterlogging"],
+    "summary": "Children are stuck near the school due to rising water levels and blocked roads.",
+    "reporter_relation": "on_site",
+    "location": {
+      "text": "near the school",
+      "locality_or_block": null,
+      "landmark": "school",
+      "in_patna_district": "unknown",
+      "source": "reported"
+    },
+    "time_text": null,
+    "people": {
+      "count_text": null,
+      "vulnerable": ["children"],
+      "source": "reported"
+    },
+    "flags": {
+      "people_trapped": {
+        "value": "yes",
+        "source": "reported",
+        "evidence": "Children are stuck near the school"
+      },
+      "person_in_water": {
+        "value": "unknown",
+        "source": null,
+        "evidence": null
+      },
+      "person_missing": {
+        "value": "unknown",
+        "source": null,
+        "evidence": null
+      },
+      "severe_medical": {
+        "value": "unknown",
+        "source": null,
+        "evidence": null
+      },
+      "injury_or_illness": {
+        "value": "unknown",
+        "source": null,
+        "evidence": null
+      },
+      "fire_or_smoke": {
+        "value": "unknown",
+        "source": null,
+        "evidence": null
+      },
+      "electrical_hazard": {
+        "value": "unknown",
+        "source": null,
+        "evidence": null
+      },
+      "water_rising": {
+        "value": "yes",
+        "source": "reported",
+        "evidence": "water levels are rising"
+      },
+      "access_cut_off": {
+        "value": "yes",
+        "source": "reported",
+        "evidence": "roads are blocked"
+      },
+      "vehicle_crash": {
+        "value": "unknown",
+        "source": null,
+        "evidence": null
+      },
+      "violence_or_threat": {
+        "value": "unknown",
+        "source": null,
+        "evidence": null
+      },
+      "shelter_food_water_need": {
+        "value": "unknown",
+        "source": null,
+        "evidence": null
+      },
+      "building_damage": {
+        "value": "unknown",
+        "source": null,
+        "evidence": null
+      }
+    },
+    "access": "blocked",
+    "image_observations": [],
+    "forwarded_claims": [],
+    "already_contacted_authorities": "unknown",
+    "missing": ["exact_location", "people_count", "authorities_contacted"],
+    "input_language": "en",
+    "original_quote": "Children are stuck near the school, roads are blocked and water levels are rising."
+  },
+  "recordedOn": "2026-12-13",
+  "model": "gemini-3.5-flash-lite"
+}

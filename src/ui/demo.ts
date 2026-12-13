@@ -1,5 +1,8 @@
-import type { IncidentRecord, Lang, ReporterMode } from '../core/types';
-import type { Bi } from '../core/types';
+import diara from '../data/demo/diara-relay.json';
+import forwarded from '../data/demo/forwarded.json';
+import road from '../data/demo/road-accident.json';
+import school from '../data/demo/school-flood.json';
+import type { Bi, IncidentRecord, Lang, ReporterMode } from '../core/types';
 
 export interface Demo {
   id: string;
@@ -7,7 +10,7 @@ export interface Demo {
   input: {
     text: string;
     lang: Lang;
-    reporterMode: ReporterMode;
+    reporterMode: ReporterMode | 'unknown';
     imageUrl?: string;
     audioNote?: Bi;
   };
@@ -16,5 +19,5 @@ export interface Demo {
   model: string;
 }
 
-/** Fictional demo incidents with recorded Gemini output (filled in Task 13). */
-export const DEMOS: Demo[] = [];
+/** Fictional incidents with real Gemini output recorded once (scripts/record-demos.ts). No network call. */
+export const DEMOS = [school, diara, road, forwarded] as Demo[];

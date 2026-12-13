@@ -149,6 +149,14 @@ describe('assessUrgency reasons and modifiers', () => {
     expect(u.forwardedOnly).toBe(true);
   });
 
+  test('forwarded-only also when a lower level rests only on forwarded claims (rumours)', () => {
+    const u = assessUrgency(
+      make({ hazards: ['flood'], forwarded_claims: ['The embankment has broken'], flags: { water_rising: ['yes', 'forwarded'] } }),
+    );
+    expect(u.level).toBe('moderate');
+    expect(u.forwardedOnly).toBe(true);
+  });
+
   test('not forwarded-only when any danger reason is first-hand', () => {
     const u = assessUrgency(
       make({

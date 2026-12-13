@@ -30,7 +30,7 @@ export interface AppState {
   answers: Answers;
   initialQuestions: Question[];
   checklist: boolean;
-  demo: { recordedOn: string } | null;
+  demo: { recordedOn: string; imageUrl?: string; note?: { en: string; hi: string } } | null;
   error: ErrorCode | 'network' | 'empty' | 'mic' | 'voice_unsupported' | null;
   callback: string;
   reportDraft: string | null;

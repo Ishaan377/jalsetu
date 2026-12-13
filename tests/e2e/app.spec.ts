@@ -64,6 +64,16 @@ test('a valid Gemini answer is shown with sources labelled', async ({ page }) =>
   await expect(page.locator('.reasons')).toContainText('People are trapped');
 });
 
+test('demo 1 (challenge example) shows Critical, 112 first and a Maps link in the report, with no network call', async ({
+  page,
+}) => {
+  await page.getByRole('button', { name: 'Children stuck near school' }).click();
+  await expect(page.locator('.demo-banner')).toContainText('Fictional demo');
+  await expect(page.locator('.level')).toHaveText('CRITICAL');
+  await expect(page.locator('.contact .num').first()).toHaveText('112');
+  await expect(page.locator('#report-full')).toHaveValue(/google\.com\/maps\/search\/\?api=1/);
+});
+
 test('language toggle switches the page to Hindi', async ({ page }) => {
   await page.getByRole('button', { name: /Hindi/ }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'hi');

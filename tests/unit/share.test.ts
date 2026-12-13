@@ -10,7 +10,9 @@ describe('share links', () => {
 
   test('SMS link uses ?body on Android and &body on iOS', () => {
     expect(smsUrl('hi there', 'Mozilla/5.0 (Linux; Android 14)')).toBe('sms:?body=hi%20there');
-    expect(smsUrl('hi there', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)')).toBe('sms:&body=hi%20there');
+    expect(smsUrl('hi there', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)')).toBe(
+      'sms:&body=hi%20there',
+    );
   });
 
   test('tel links keep only digits and a leading plus', () => {

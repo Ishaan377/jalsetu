@@ -1,4 +1,5 @@
 import { HAZARDS } from './hazards';
+import { FLAG_NAMES } from './types';
 import type { Bi, FlagName, IncidentRecord, Level, Reason, UrgencyResult } from './types';
 
 const RANK: Record<Level, number> = { needs_info: 0, low: 1, moderate: 2, high: 3, critical: 4 };
@@ -212,7 +213,15 @@ export function assessUrgency(r: IncidentRecord): UrgencyResult {
   const danger = reasons.filter(
     (x) => x.flag !== null && RANK[RULE_LEVEL.get(x.id) ?? 'low'] >= RANK.high,
   );
-  const forwardedOnly = danger.length > 0 && danger.every((x) => x.source === 'forwarded');
+  const yesSources = FLAG_NAMES.filter((f) => r.flags[f].value === 'yes').map(
+    (f) => r.flags[f].source,
+  );
+  const restsOnRumour =
+    danger.length === 0 &&
+    r.forwarded_claims.length > 0 &&
+    yesSources.every((src) => src === 'forwarded');
+  const forwardedOnly =
+    (danger.length > 0 && danger.every((x) => x.source === 'forwarded')) || restsOnRumour;
 
   return { level, reasons, provisional, forwardedOnly };
 }
