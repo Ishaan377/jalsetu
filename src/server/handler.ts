@@ -68,17 +68,50 @@ function sameOrigin(origin: string | undefined, host: string | undefined): boole
   }
 }
 
-/** Validate → rate-limit → Gemini → validate model output. Pure apart from `deps`. */
-export async function handleAnalyze(
-  req: AnalyzeHttpRequest,
-  deps: AnalyzeDeps,
-): Promise<AnalyzeResponse> {
+/** Transport-level checks that need no parsing: method, origin and size. */
+function rejectTransport(req: AnalyzeHttpRequest): AnalyzeResponse | null {
   if (req.method !== 'POST') return fail(405, 'bad_request');
   if (!sameOrigin(req.origin, req.host)) return fail(403, 'forbidden');
   if (req.size > LIMITS.bodyBytes) return fail(413, 'too_large');
   if (typeof req.body !== 'object' || req.body === null || Array.isArray(req.body)) {
     return fail(400, 'bad_request');
   }
+  return null;
+}
+
+/** Map a failed Gemini call to the error the client can act on. */
+function modelFailure(err: unknown): AnalyzeResponse {
+  const e = err as { status?: number; name?: string };
+  if (e.status === 429 || e.status === 503) return fail(503, 'ai_busy');
+  if (e.name === 'AbortError' || e.name === 'TimeoutError') return fail(504, 'ai_timeout');
+  return fail(500, 'server_error');
+}
+
+/** Parse and validate the model's JSON text; the token is issued only for genuine, titled reports. */
+function acceptModelOutput(raw: string, signTitle: AnalyzeDeps['signTitle']): AnalyzeResponse {
+  let json: unknown;
+  try {
+    json = JSON.parse(raw);
+  } catch {
+    return fail(502, 'ai_bad_output');
+  }
+  const result = parseRecord(json);
+  if (!result.ok) return fail(502, 'ai_bad_output');
+  const r = result.record;
+  const mapToken =
+    signTitle && r.is_genuine && r.map_title.en && r.map_title.hi
+      ? signTitle(r.map_title)
+      : undefined;
+  return { status: 200, body: mapToken ? { record: r, mapToken } : { record: r } };
+}
+
+/** Validate → rate-limit → Gemini → validate model output. Pure apart from `deps`. */
+export async function handleAnalyze(
+  req: AnalyzeHttpRequest,
+  deps: AnalyzeDeps,
+): Promise<AnalyzeResponse> {
+  const rejected = rejectTransport(req);
+  if (rejected) return rejected;
 
   const body = structuredClone(req.body) as Record<string, unknown>;
   const mediaError = checkMedia(body);
@@ -93,24 +126,7 @@ export async function handleAnalyze(
   try {
     raw = await deps.extract(parsed.data);
   } catch (err) {
-    const e = err as { status?: number; name?: string };
-    if (e.status === 429 || e.status === 503) return fail(503, 'ai_busy');
-    if (e.name === 'AbortError' || e.name === 'TimeoutError') return fail(504, 'ai_timeout');
-    return fail(500, 'server_error');
+    return modelFailure(err);
   }
-
-  let json: unknown;
-  try {
-    json = JSON.parse(raw);
-  } catch {
-    return fail(502, 'ai_bad_output');
-  }
-  const result = parseRecord(json);
-  if (!result.ok) return fail(502, 'ai_bad_output');
-  const r = result.record;
-  const mapToken =
-    deps.signTitle && r.is_genuine && r.map_title.en && r.map_title.hi
-      ? deps.signTitle(r.map_title)
-      : undefined;
-  return { status: 200, body: mapToken ? { record: r, mapToken } : { record: r } };
+  return acceptModelOutput(raw, deps.signTitle);
 }

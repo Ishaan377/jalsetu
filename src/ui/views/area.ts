@@ -9,6 +9,14 @@ import {
 } from '../../core/area.js';
 import type { MapReport, RouteAssignment, SafeSpot } from '../../core/area.js';
 import { at } from '../../core/areaText.js';
+import {
+  feedStatusKey,
+  rainFact,
+  rainFigure,
+  reportHeadingKey,
+  type FeedState,
+  type Rain,
+} from '../../core/areaStatus.js';
 import { rainUrl, summariseRain } from '../../core/conditions.js';
 import type { PublicReport } from '../../core/live.js';
 import { REGIONS, REGION_IDS, regionAt } from '../../core/regions.js';
@@ -32,7 +40,6 @@ export interface AreaContext {
   openReport(): void;
 }
 type Point = { lat: number; lng: number };
-type FeedState = 'loading' | 'ok' | 'error' | 'off';
 type Sent = 'sentShared' | 'sentLocal' | 'sentFailed';
 export function createAreaTab(ctx: AreaContext) {
   const L = ctx.lang;
@@ -69,7 +76,7 @@ export function createAreaTab(ctx: AreaContext) {
   let news: MapReport[] = [];
   let newsState: FeedState = 'loading';
   let sentNote: Sent | null = null;
-  let rain: number | null | undefined;
+  let rain: Rain;
   let rainKey = '';
   let weatherTimer: ReturnType<typeof setTimeout> | undefined;
   let liveTimer: ReturnType<typeof setInterval> | undefined;
@@ -551,15 +558,7 @@ export function createAreaTab(ctx: AreaContext) {
     const name = stateName(state, lang);
     const mine = routes.find((x) => x.personId === 'you');
     const destination = spots().find((s) => s.id === mine?.spotId);
-    const heading = unavailable
-      ? 'noData'
-      : caution
-        ? 'levelOfficial'
-        : level === 'danger'
-          ? 'levelDanger'
-          : level === 'watch'
-            ? 'levelWatch'
-            : 'levelClear';
+    const heading = reportHeadingKey({ unavailable, caution, level });
     return h(
       'section',
       { class: 'area-report', id: 'area-report', tabindex: -1 },
@@ -593,17 +592,7 @@ export function createAreaTab(ctx: AreaContext) {
             : at('alertCount', lang, { n, area: sim ? REGIONS.patna.name[lang] : name }),
         ),
         !sim && n ? h('li', {}, at('alertReason', lang, { area: name })) : null,
-        !sim
-          ? h(
-              'li',
-              {},
-              rain == null
-                ? rain === null
-                  ? at('forecastUnavailable', lang)
-                  : '…'
-                : at('forecast', lang, { mm: rain }),
-            )
-          : null,
+        !sim ? h('li', {}, rainFact(rain, lang)) : null,
         r.spot && !arrived
           ? h(
               'li',
@@ -801,7 +790,7 @@ export function createAreaTab(ctx: AreaContext) {
               h(
                 'strong',
                 {},
-                rain == null ? (rain === null ? '–' : '…') : rain,
+                rainFigure(rain),
                 h('small', {}, rain != null ? ' ' + at('mm', l) : ''),
               ),
             ),
@@ -840,18 +829,11 @@ export function createAreaTab(ctx: AreaContext) {
               at('runSim', l),
             ),
           ),
-      !active
+      liveState !== 'ok'
         ? h(
             'p',
             { class: 'small muted feed-status', role: 'status' },
-            at(
-              liveState === 'loading'
-                ? 'liveLoading'
-                : liveState === 'off'
-                  ? 'liveOff'
-                  : 'liveError',
-              l,
-            ),
+            at(feedStatusKey(liveState), l),
           )
         : null,
       waiting > 0 && region !== 'india'

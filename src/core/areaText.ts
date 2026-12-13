@@ -168,7 +168,8 @@ const en = {
     'The Report tab’s helplines are for Patna. In an emergency anywhere in India, call 112.',
 };
 
-type Key = keyof typeof en;
+export type AreaTextKey = keyof typeof en;
+type Key = AreaTextKey;
 
 const hi: Record<Key, string> = {
   article: 'ख़बर पढ़ें',

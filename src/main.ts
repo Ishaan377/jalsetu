@@ -7,7 +7,7 @@ import { applyOverrides } from './core/overrides.js';
 import { districtFromFix } from './core/geo.js';
 import { baseMime } from './core/request.js';
 import type { AnalyzeRequest, AudioMime } from './core/request.js';
-import type { GeoFix } from './core/types.js';
+import type { GeoFix, Lang } from './core/types.js';
 import { analyze } from './client/api.js';
 import { DEMOS } from './ui/demo.js';
 import { captureFocus, h, restoreFocus } from './ui/dom.js';
@@ -18,7 +18,7 @@ import type { VoiceHandle } from './ui/media.js';
 import type { PinMap } from './ui/map.js';
 import { canSpeak, onVoicesReady, speak, stopSpeaking } from './ui/speak.js';
 import { createStore, derive, initialState } from './ui/state.js';
-import type { Derived } from './ui/state.js';
+import type { AppState, Derived } from './ui/state.js';
 import { at } from './core/areaText.js';
 import type { ReportKind } from './core/area.js';
 import { createAreaTab } from './ui/views/area.js';
@@ -45,7 +45,7 @@ let textTimer: ReturnType<typeof setTimeout> | undefined;
 
 // ---------- actions ----------
 
-function setLang(lang: 'en' | 'hi') {
+function setLang(lang: Lang) {
   document.documentElement.lang = lang;
   stopSpeaking();
   store.set({ lang, reportDraft: null });
@@ -448,147 +448,155 @@ function header() {
   );
 }
 
+function inputView(s: AppState): HTMLElement {
+  return renderInput(
+    s,
+    {
+      onText: (text) =>
+        store.set({ text, error: s.error === 'empty' ? null : s.error }, { render: false }),
+      onPhoto: (f) => void onPhoto(f),
+      removePhoto: () => store.set({ image: null }),
+      toggleVoice: () => void toggleVoice(),
+      removeVoice: () => store.set({ audio: null }),
+      toggleLocation: (on) => void toggleLocation(on),
+      setMode: (mode) => store.set({ mode, modeTouched: true }),
+      analyse: () => void runAnalysis(),
+      checklist: openChecklist,
+      demo: loadDemo,
+    },
+    DEMOS.map((d) => ({ id: d.id, label: d.label[s.lang] })),
+  );
+}
+
+/** Banner shown above a recorded demo so it is never mistaken for a live report. */
+function demoBanner(s: AppState): HTMLElement | null {
+  const L = s.lang;
+  if (!s.demo) return null;
+  return h(
+    'div',
+    { class: 'note demo-banner', role: 'note' },
+    h('p', {}, t('demoBanner', L, { date: s.demo.recordedOn })),
+    h('p', { class: 'demo-input' }, s.demo.note ? `${s.demo.note[L]}: ` : '', '“', s.text, '”'),
+    s.demo.imageUrl
+      ? h('img', {
+          src: s.demo.imageUrl,
+          alt: t('demoImageAlt', L),
+          class: 'demo-img',
+          width: 360,
+          height: 300,
+        })
+      : null,
+  );
+}
+
+function updateAnswers(patch: AppState['answers'], opts?: { render: false }) {
+  store.set({ answers: { ...store.get().answers, ...patch } }, opts);
+}
+
+/** Every card of the result screen, top to bottom. */
+function resultView(s: AppState, d: Derived): (Node | null)[] {
+  const L = s.lang;
+  return [
+    h(
+      'div',
+      { class: 'result-top' },
+      h(
+        'button',
+        { type: 'button', class: 'back-link', onClick: newReport },
+        icon('back'),
+        t('newReport', L),
+      ),
+      modeControl(s, (mode) => store.set({ mode, modeTouched: true }), 'mode-r'),
+    ),
+    demoBanner(s),
+    renderUrgency(s, d),
+    renderContacts(s, d, speakButton),
+    renderSteps(s, d, speakButton),
+    renderQuestions(s, d.questions, {
+      answer: (patch) => updateAnswers(patch),
+      answerText: (patch) => {
+        updateAnswers(patch, { render: false });
+        clearTimeout(textTimer);
+        textTimer = setTimeout(render, 700);
+      },
+      toggleLocation: (on) => void toggleLocation(on),
+    }),
+    s.fix ? h('div', { 'data-slot': 'map', class: 'card map-card' }) : null,
+    s.demo ? null : renderAddToMap(d),
+    s.checklist ? null : renderUnderstood(s, d),
+    renderConditions(s, d),
+    renderReport(s, d, {
+      setCallback: (callback) => store.set({ callback }),
+      editDraft: (v) => store.set({ reportDraft: v }, { render: false }),
+      resetDraft: () => store.set({ reportDraft: null }),
+    }),
+  ];
+}
+
+/** What goes inside <main> for the current tab and view. */
+function mainContent(s: AppState): (Node | null)[] {
+  const offline = s.online
+    ? null
+    : h('p', { class: 'note warn', role: 'status' }, t('offline', s.lang));
+  if (s.tab === 'area') return [offline, area.el];
+  if (s.view === 'analysing') return [offline, renderAnalysing(s)];
+  if (s.view === 'input') return [offline, inputView(s)];
+  const d = s.view === 'result' ? derive(s) : null;
+  return d ? [offline, ...resultView(s, d)] : [offline];
+}
+
+function footer(L: Lang): HTMLElement {
+  return h(
+    'footer',
+    { class: 'foot small muted' },
+    h('p', {}, t('privacy', L)),
+    L === 'hi' ? h('p', {}, t('translationNote', L)) : null,
+    h(
+      'p',
+      {},
+      h(
+        'a',
+        {
+          href: 'https://github.com/Ishaan377/jalsetu#readme',
+          target: '_blank',
+          rel: 'noopener noreferrer',
+        },
+        t('footerSources', L),
+      ),
+    ),
+  );
+}
+
+/** Put the shared pin map into its slot; the map module loads only the first time. */
+function mountPinMap(s: AppState) {
+  const slot = app.querySelector('[data-slot="map"]');
+  if (!slot || !s.fix) return;
+  slot.replaceWith(mapHost);
+  if (pinMap) {
+    requestAnimationFrame(() => pinMap?.refresh());
+    return;
+  }
+  void import('./ui/map.js').then(({ openMap }) =>
+    openMap(mapHost, s.fix, (fix) => setFix(fix), t('adjustPin', s.lang)).then((m) => (pinMap = m)),
+  );
+}
+
 function render() {
   const s = store.get();
-  const L = s.lang;
   const focus = captureFocus();
-  const main: (Node | null)[] = [];
-
-  if (!s.online) main.push(h('p', { class: 'note warn', role: 'status' }, t('offline', L)));
-
   const onArea = s.tab === 'area';
   app.classList.toggle('is-area', onArea);
-  if (onArea) main.push(area.el);
-  if (!onArea && s.view === 'analysing') main.push(renderAnalysing(s));
-  if (!onArea && s.view === 'input') {
-    main.push(
-      renderInput(
-        s,
-        {
-          onText: (text) =>
-            store.set({ text, error: s.error === 'empty' ? null : s.error }, { render: false }),
-          onPhoto: (f) => void onPhoto(f),
-          removePhoto: () => store.set({ image: null }),
-          toggleVoice: () => void toggleVoice(),
-          removeVoice: () => store.set({ audio: null }),
-          toggleLocation: (on) => void toggleLocation(on),
-          setMode: (mode) => store.set({ mode, modeTouched: true }),
-          analyse: () => void runAnalysis(),
-          checklist: openChecklist,
-          demo: loadDemo,
-        },
-        DEMOS.map((d) => ({ id: d.id, label: d.label[L] })),
-      ),
-    );
-  }
-  const d = !onArea && s.view === 'result' ? derive(s) : null;
-  if (d) {
-    main.push(
-      h(
-        'div',
-        { class: 'result-top' },
-        h(
-          'button',
-          { type: 'button', class: 'back-link', onClick: newReport },
-          icon('back'),
-          t('newReport', L),
-        ),
-        modeControl(s, (mode) => store.set({ mode, modeTouched: true }), 'mode-r'),
-      ),
-    );
-    if (s.demo) {
-      main.push(
-        h(
-          'div',
-          { class: 'note demo-banner', role: 'note' },
-          h('p', {}, t('demoBanner', L, { date: s.demo.recordedOn })),
-          h(
-            'p',
-            { class: 'demo-input' },
-            s.demo.note ? `${s.demo.note[L]}: ` : '',
-            '“',
-            s.text,
-            '”',
-          ),
-          s.demo.imageUrl
-            ? h('img', {
-                src: s.demo.imageUrl,
-                alt: t('demoImageAlt', L),
-                class: 'demo-img',
-                width: 360,
-                height: 300,
-              })
-            : null,
-        ),
-      );
-    }
-    main.push(renderUrgency(s, d));
-    main.push(renderContacts(s, d, speakButton));
-    main.push(renderSteps(s, d, speakButton));
-    main.push(
-      renderQuestions(s, d.questions, {
-        answer: (patch) => store.set({ answers: { ...store.get().answers, ...patch } }),
-        answerText: (patch) => {
-          store.set({ answers: { ...store.get().answers, ...patch } }, { render: false });
-          clearTimeout(textTimer);
-          textTimer = setTimeout(render, 700);
-        },
-        toggleLocation: (on) => void toggleLocation(on),
-      }),
-    );
-    if (s.fix) main.push(h('div', { 'data-slot': 'map', class: 'card map-card' }));
-    if (!s.demo) main.push(renderAddToMap(d));
-    if (!s.checklist) main.push(renderUnderstood(s, d));
-    main.push(renderConditions(s, d));
-    main.push(
-      renderReport(s, d, {
-        setCallback: (callback) => store.set({ callback }),
-        editDraft: (v) => store.set({ reportDraft: v }, { render: false }),
-        resetDraft: () => store.set({ reportDraft: null }),
-      }),
-    );
-  }
-
   app.replaceChildren(
-    h('a', { class: 'skip-link', href: '#main' }, t('skipToMain', L)),
+    h('a', { class: 'skip-link', href: '#main' }, t('skipToMain', s.lang)),
     h('div', { class: 'topbar' }, header()),
     h(
       'main',
       { id: 'main', tabindex: -1, role: 'tabpanel', 'aria-labelledby': `tab-${s.tab}` },
-      ...main,
+      ...mainContent(s),
     ),
-    h(
-      'footer',
-      { class: 'foot small muted' },
-      h('p', {}, t('privacy', L)),
-      L === 'hi' ? h('p', {}, t('translationNote', L)) : null,
-      h(
-        'p',
-        {},
-        h(
-          'a',
-          {
-            href: 'https://github.com/Ishaan377/jalsetu#readme',
-            target: '_blank',
-            rel: 'noopener noreferrer',
-          },
-          t('footerSources', L),
-        ),
-      ),
-    ),
+    footer(s.lang),
   );
-
-  const slot = app.querySelector('[data-slot="map"]');
-  if (slot && s.fix) {
-    slot.replaceWith(mapHost);
-    if (!pinMap) {
-      void import('./ui/map.js').then(({ openMap }) =>
-        openMap(mapHost, s.fix, (fix) => setFix(fix), t('adjustPin', L)).then((m) => (pinMap = m)),
-      );
-    } else {
-      requestAnimationFrame(() => pinMap?.refresh());
-    }
-  }
+  mountPinMap(s);
   if (onArea) area.show();
   restoreFocus(focus);
 }
