@@ -51,10 +51,12 @@ const isModelUnavailable = (err: unknown): boolean => {
   );
 };
 
-/** One Gemini call with a JSON schema; retries once on the fallback model if the model is unavailable. */
-export async function geminiExtract(r: AnalyzeRequest, env: GeminiEnv): Promise<string> {
-  const ai = new GoogleGenAI({ apiKey: env.apiKey });
-  const call = async (model: string) => {
+export type Generate = (model: string, signal: AbortSignal) => Promise<string>;
+
+/** The real model call: one generateContent request with the JSON schema. */
+function sdkGenerate(r: AnalyzeRequest, apiKey: string): Generate {
+  const ai = new GoogleGenAI({ apiKey });
+  return async (model, signal) => {
     const res = await ai.models.generateContent({
       model,
       contents: [{ role: 'user', parts: buildParts(r) }],
@@ -63,15 +65,28 @@ export async function geminiExtract(r: AnalyzeRequest, env: GeminiEnv): Promise<
         responseMimeType: 'application/json',
         responseJsonSchema: incidentJsonSchema,
         temperature: 0.2,
-        abortSignal: AbortSignal.timeout(env.timeoutMs ?? 25_000),
+        abortSignal: signal,
       },
     });
     return res.text ?? '';
   };
+}
+
+/**
+ * One Gemini call; retries once on the fallback model if the first is unavailable or overloaded.
+ * Both attempts share one deadline so the function always answers within Vercel's 30 s limit.
+ */
+export async function geminiExtract(
+  r: AnalyzeRequest,
+  env: GeminiEnv,
+  generate: Generate = sdkGenerate(r, env.apiKey),
+): Promise<string> {
+  const deadline = AbortSignal.timeout(env.timeoutMs ?? 26_000);
   try {
-    return await call(env.model);
+    return await generate(env.model, deadline);
   } catch (err) {
-    if (env.fallbackModel && isModelUnavailable(err)) return call(env.fallbackModel);
+    if (env.fallbackModel && isModelUnavailable(err) && !deadline.aborted)
+      return generate(env.fallbackModel, deadline);
     throw err;
   }
 }
